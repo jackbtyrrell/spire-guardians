@@ -207,7 +207,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
    <li>Tap a tower on the map to <b>upgrade</b> it. Each tower can pick <b>one path</b>, like <b>Exploding</b> (hits an area) <b>or</b> <b>Pierce</b> (shots go through a line). Picking one locks the other, but path upgrades also add extra damage.</li>
    <li>Some towers shoot far (<i class="ic i-t-shadow x1"></i> <i class="ic i-t-sun x1"></i> <i class="ic i-t-bolt x1"></i>), others hit everything close to them (<i class="ic i-t-ice x1"></i> Frost Nova, <i class="ic i-t-stone x1"></i> Stone Golem).</li>
    <li><i class="ic i-t-rune x1"></i> A Rune Circle with <b>True Sight</b> lets towers near it see invisible monsters.</li>
-   <li>Waves 10, 15, 20 and 25 are <b>big waves</b> with an <b>elite</b> <i class="ic i-crown x1"></i>. Elites have a special power (super armor, super fast, invisible, spawner or extra tough) and drop lots of gold. The boss gets a random power in some games too!</li>
+   <li>Waves 10, 15, 20 and 25 are <b>big waves</b> with an <b>elite</b> <i class="ic i-crown x1"></i>. Elites have a special power (super armor, super fast, invisible, spawner or extra tough) and drop lots of gold. From wave 15, watch out for the <b>Dark Nova</b> elite: its purple blast stops nearby towers from shooting for a few seconds. Far-shooting towers can hit it from outside the blast. The boss gets a random power in some games too!</li>
    <li>Press <i class="ic i-play x1"></i> at the top to send the next wave. Sending it early (<i class="ic i-ffwd x1"></i>) while monsters are still out gives <b>bonus gold</b>.</li>
    <li>Tips and news pop up at the top. Tap anywhere to close them.</li>
    <li>Don't let monsters reach the Crystal Spire. You have 20 lives and one second chance.</li>
@@ -342,14 +342,18 @@ const TRAITS={
  phantom:{n:'Invisible',boss:'Phantom Titan',info:'Turns invisible! Shadow Curse and True Sight can see it.',col:'#bfaeff'},
  brood:{n:'Spawner',boss:'Hive Titan',info:'Keeps making more monsters!',col:'#2fd3a0'},
  tough:{n:'Extra Tough',boss:'Giant Titan',info:'Tons of extra health!',col:'#ff8fa3'},
+ hex:{n:'Dark Nova',info:'Its dark blast stops nearby towers from shooting for a few seconds!',col:'#b04dff',elite:1},
 };
-const TRAITK=Object.keys(TRAITS);
+// boss powers; Dark Nova is for elites only (from wave 15)
+const TRAITK=Object.keys(TRAITS).filter(k=>!TRAITS[k].elite);
+const HEX={every:4.5,r:2,stop:2.5};
 function applyTrait(e,tr,boss){e.trait=tr;
  if(tr==='armored'){e.armor+=boss?7:5;if(boss)e.hp*=.85}
  if(tr==='swift'){e.spd*=boss?1.5:1.6;if(boss)e.hp*=.75}
  if(tr==='phantom'){e.inv=true;if(boss)e.hp*=.85}
  if(tr==='brood'){e.brood=boss?3.5:4;e.broodN=boss?3:2;if(boss)e.hp*=.75}
  if(tr==='tough'){e.hp*=boss?1.25:1.6;if(boss)e.spd*=.85}
+ if(tr==='hex'){e.hex=HEX.every;e.hexCd=2;e.hp*=1.3}
  e.max=e.hp}
 const bossName=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].boss:EN.boss.name;
 const bossInfo=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].info:'The final boss. Huge and armored!';
@@ -388,6 +392,7 @@ const SFX={
  combo:(a,t)=>{[784,988,1175,1568].forEach((f,i)=>osc(a,t+i*.05,'square',f,0,.1,.03))},
  wave:(a,t)=>{osc(a,t,'sawtooth',196,0,.4,.04);osc(a,t+.15,'sawtooth',262,0,.5,.04)},
  unlock:(a,t)=>{[523,659,784,1047].forEach((f,i)=>osc(a,t+i*.09,'triangle',f,0,.25,.06))},
+ hex:(a,t)=>{osc(a,t,'sawtooth',300,70,.45,.05);osc(a,t+.04,'square',150,45,.4,.025)},
  win:(a,t)=>{[523,659,784,1047,784,1047].forEach((f,i)=>osc(a,t+i*.14,'triangle',f,0,.3,.07))},
  lose:(a,t)=>{[392,330,262,196].forEach((f,i)=>osc(a,t+i*.2,'triangle',f,0,.35,.07))},
  sell:(a,t)=>osc(a,t,'square',880,440,.12,.03),
@@ -483,7 +488,7 @@ function makeWave(n){
  if(n===30){group('blob',10);group('imp',8);q.push({type:'boss',at:t});t+=3;group('brute',10);group('heal',5);group('bat',8);return{q,debut:'boss'}}
  const B=(8+n*1.6)*(big?1.5:1),avail=Object.keys(DEBUT).filter(k=>DEBUT[k]<=n);
  // elites: a stronger monster with a special power. Always one on big waves, sometimes on others
- const elite=()=>{const ty=avail.filter(k=>k!=='imp')[R()*(avail.length-1)|0]||'blob';q.push({type:ty,at:t,elite:TRAITK[R()*TRAITK.length|0]});t+=1.5};
+ const elite=()=>{const ty=avail.filter(k=>k!=='imp')[R()*(avail.length-1)|0]||'blob';const ks=n>=16?[...TRAITK,'hex']:TRAITK;q.push({type:ty,at:t,elite:n===15?'hex':ks[R()*ks.length|0]});t+=1.5};
  for(const k in DEBUT)if(DEBUT[k]===n&&n>1)debut=k;
  if(debut){group('blob',B*.45);group(debut,B*.55);if(big)elite();return{q,debut,big}}
  const k=n<6?2:3;for(let i=0;i<k;i++){group(avail[R()*avail.length|0],B/k);if(i===0&&(big||(n>=11&&R()<.3)))elite()}
@@ -508,7 +513,8 @@ function spawn(type,w,d=0,elite=null){
   slowT:0,slowA:0,frz:0,stun:0,burnT:0,burnD:0,poisT:0,poisD:0,curse:0,chillN:0,chillT:0,hcd:2,scd:4,blk:null,rev:false,hitT:0,cb:{},ph:Math.random()*6,armor:def.armor||0,inv:!!def.inv,lives:def.lives,goldM:1};
  if(def.boss){e.name=bossName();if(G.bossTrait&&TRAITS[G.bossTrait])applyTrait(e,G.bossTrait,true)}
  if(elite){applyTrait(e,elite,false);e.hp*=2.5;e.max=e.hp;e.elite=true;e.goldM=5;e.lives=def.lives+1;
-  if(!G.seen.elite){G.seen.elite=1;banner('Elite!',`${ic('crown',1)} Monsters with a crown have a special power and drop lots of gold.`)}}
+  if(!G.seen.elite){G.seen.elite=1;banner('Elite!',`${ic('crown',1)} Monsters with a crown have a special power and drop lots of gold.`)}
+  if(elite==='hex'&&!G.seen.hex){G.seen.hex=1;banner('Dark Nova!',`${ic('crown',1)} Its blast stops towers near it from shooting. Far-shooting towers can still hit it!`,{red:1,ms:6000})}}
  w.alive++;G.enemies.push(e);setPos(e);return e;
 }
 function setPos(e){
@@ -648,6 +654,7 @@ function step(dt){
   if(e.dead)continue;
   e.curse=Math.max(0,e.curse-dt);e.slowT=Math.max(0,e.slowT-dt);e.frz=Math.max(0,e.frz-dt);if(e.frzCd>0)e.frzCd-=dt;e.stun=Math.max(0,e.stun-dt);e.chillT=Math.max(0,e.chillT-dt);e.hitT=Math.max(0,e.hitT-dt);e.sq=Math.max(0,(e.sq||0)-dt);
   if(e.def.heal){e.hcd-=dt;if(e.hcd<=0){e.hcd=2;G.booms.push({x:e.x,y:e.y,r:1.5,life:.5,max:.5,col:'#7dffa0',ring:1});for(const o of G.enemies){if(o.dead||dist(o,e)>1.5)continue;o.hp=Math.min(o.max,o.hp+o.max*(o.def.boss?.02:.1))}}}
+  if(e.hex&&!(e.frz>0||e.stun>0)){e.hexCd-=dt;if(e.hexCd<=0){e.hexCd=e.hex;hexBlast(e)}}
   if(e.def.boss||e.brood){e.scd-=dt;if(e.scd<=0){e.scd=e.brood||5;for(let i=0;i<(e.broodN||2);i++)spawn('imp',e.w,Math.max(0,e.d-.3*i))}}
   const stopped=e.frz>0||e.stun>0||(e.blk&&!e.def.fly);
   if(!stopped){e.d+=e.spd*(e.slowT>0?1-e.slowA:1)*dt;setPos(e)}
@@ -657,6 +664,7 @@ function step(dt){
  // towers
  for(const t of G.towers){
   const D=TW[t.k];if(D.eco||D.aura||D.summon)continue;
+  if(t.hex>0){t.hex-=dt;t.fireT=0;continue}
   const s=stats(t);t.fireT=Math.max(0,t.fireT-dt);
   if(D.nova){t.cd-=dt;if(t.cd<=0){const r2=s.range*s.range,tg=G.enemies.filter(e=>targetable(e,D,t)&&(e.x-t.x)**2+(e.y-t.y)**2<=r2);
    if(tg.length){t.cd=1/s.rate;const src={D,s,t};for(const e of tg)hit(e,s.dmg,src);G.booms.push({x:t.x,y:t.y,r:s.range,life:.45,max:.45,col:'#9fe6ff',ring:1,nova:1});t.fireT=.12;sfx('ice')}else t.cd=0}continue}
@@ -703,6 +711,11 @@ function fxReset(){FX.stop=0;FX.slow=0;FX.zoom=null;FX.inv=0;FX.imp.length=0;FX.
 function hitStop(s,gap=.35){if(gap&&FX.now-FX.lastStop<gap)return;if(s>FX.stop){FX.stop=s;FX.lastStop=FX.now+s}}
 function invFrame(s=.05){if(!RM)FX.inv=Math.max(FX.inv,s)}
 function impStar(x,y,r,col,life=.12){if(FX.imp.length<48)FX.imp.push({x,y,r,col,life,max:life,rot:Math.random()*6.28,n:7+(Math.random()*4|0)})}
+function hexBlast(e){
+ G.booms.push({x:e.x,y:e.y,r:HEX.r,life:.6,max:.6,col:'#b04dff',ring:1,hex:1});sfx('hex');let n=0;
+ for(const t of G.towers){const D=TW[t.k];if(D.eco||D.aura||D.summon||Math.hypot(t.x-e.x,t.y-e.y)>HEX.r+.15)continue;
+  if(!(t.hex>0))sparkle(t.x,t.y-.2,'#c77dff',6);t.hex=HEX.stop;t.beams=[];t.ramp={};n++}
+ if(n)pop(e.x,e.y-.8,'HEX!','#c77dff')}
 function pop(x,y,txt,col,big=false){const l=big?1.3:.6;G.texts.push({x,y,txt,col,life:l,max:l,big,pop:1,tiny:!big,rot:Math.random()*6.28,sl:Math.random()<.5?1:-1})}
 // chunky debris that flies up, falls and bounces (gravity is always screen-down, also in landscape)
 function debris(x,y,col,n,pow=1){for(let i=0;i<n;i++){const a=-Math.PI*(.1+.8*Math.random()),s=(1+Math.random()*2.2)*pow,h=Math.cos(a)*s*1.2,v=Math.sin(a)*s*1.7,f=.15+Math.random()*.3;
@@ -997,7 +1010,9 @@ const EFR={bat:10,imp:6};
 function drawEnemy(c,e,t){
  const d=e.def,[x,y]=S(e.x,e.y),n=e.type+(Math.floor(t*(EFR[e.type]||3)+e.ph)%2),s=SPR[n],hw=s.width>>1,hh=s.height>>1;
  let a=1;if(e.inv&&!e.rev)a=.16+.1*Math.sin(t*6+e.ph);if(d.ghost)a*=.85;
- if(e.elite&&a>.5){glow(c,x,y,hw+7,TRAITS[e.trait].col,.55+.15*Math.sin(t*5));if(e.trait==='swift'){c.fillStyle='#ffd94a';for(let i=0;i<3;i++)c.fillRect(x-hw-4-((t*20+i*3|0)%5),y-2+i*2,2,1)}}
+ if(e.elite&&a>.5){glow(c,x,y,hw+7,TRAITS[e.trait].col,.55+.15*Math.sin(t*5));if(e.trait==='swift'){c.fillStyle='#ffd94a';for(let i=0;i<3;i++)c.fillRect(x-hw-4-((t*20+i*3|0)%5),y-2+i*2,2,1)}
+  if(e.hex)for(let i=0;i<4;i++){const q=t*2.2+i*1.571;pdisc(c,x+Math.cos(q)*(hw+4)-.5,y+Math.sin(q)*(hh+3)-.5,1,i%2?'#e3b8ff':'#7a2bd6')}
+  if(e.hex&&e.hexCd<.9){const f=e.hexCd/.9;c.globalAlpha=.85*(1-f);pring(c,x,y,hw+2+f*HEX.r*TS,'#c77dff',.25,t*5,1.5);c.globalAlpha=1}}
  if(d.boss)glow(c,x,y,26,'#ff3d6e',.35+.1*Math.sin(t*3));else glow(c,x,y,Math.max(6,Math.round(s.width*.8)),d.col,.22*a);
  const bob=e.frz>0||e.stun>0?0:Math.round(Math.sin(t*7+e.ph)*.7);
  let qx=x,qy=y+bob,dw=0,dh=0;if(e.sq>0){const k=e.sq/.14,kp=e.kp||1,[vx,vy]=land?[e.ky||0,e.kx||0]:[e.kx||0,e.ky||0];qx+=Math.round(vx*2*kp*k);qy+=Math.round(vy*2*kp*k);if(k>.45){dw=2*kp;dh=-2*kp}else{dw=-1;dh=1}}
@@ -1089,6 +1104,8 @@ function draw(){
   ptext(c,G.gold<TW[k].cost?'NEED GOLD':'TAP AGAIN',x+TS/2,y<TS*1.5?y+TS*1.45:y-TS*.55,G.gold<TW[k].cost?'#ff8fa3':'#ffffff',5)}
  // towers (lower ones drawn last so tall tops overlap correctly)
  for(const tw of G.towers.slice().sort((a,b)=>S(a.c,a.r)[1]-S(b.c,b.r)[1])){const [x,y]=S(tw.c,tw.r);drawTower(c,tw.k,x,y-(tw.fireT>0?1:0),t,totalLvl(tw),tw===ui.sel,tw.id*.7);
+  if(tw.hex>0){const k=Math.min(1,tw.hex*3),hx=x+8,hy=y+4;c.globalAlpha=.5*k;pdisc(c,hx-.5,hy-.5,8,'#1a0533');c.globalAlpha=k;pring(c,hx-.5,hy-.5,8,'#b04dff',.4,t*4,1.2);
+   for(let i=0;i<3;i++){const q=-t*5+i*2.094;pdisc(c,hx+Math.cos(q)*8-.5,hy+Math.sin(q)*8-.5,.8,'#e3b8ff')}pline(c,hx-3,hy-3,hx+3,hy+3,'#e3b8ff',1.4);pline(c,hx+3,hy-3,hx-3,hy+3,'#e3b8ff',1.4);c.globalAlpha=1}
   if(tw.sees&&tw.k!=='shadow'){const ey=y-8,op=Math.floor(t*1.3+tw.id)%6;c.fillStyle='#0a0614';c.fillRect(x+4,ey-1,8,op?5:3);c.fillStyle='#ffffff';if(op){c.fillRect(x+5,ey,6,3);c.fillStyle='#8f7dff';c.fillRect(x+7,ey,2,3)}else c.fillRect(x+5,ey+1,6,1)}}
  // guardians
  for(const tw of G.towers)if(tw.k==='summon')for(const m of tw.mins){if(m.hp<=0)continue;const p=posAt(m.d),[x,y]=S(p.x,p.y);glow(c,x,y,8,'#56e39f',.3);shadow(c,x+.5,y+5,5,1.8,.8);spr(c,'guard',x,y+Math.round(Math.sin(t*5+m.d)*.6));hpBar(c,x,y-9,10,m.hp/m.max,'#56e39f')}
@@ -1107,7 +1124,7 @@ function draw(){
   for(let i=0;i<n;i++){c.globalAlpha=.55;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],b.col,3);c.globalAlpha=1;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'#ffffff',1)}}
  c.restore();
  // explosions and heal rings
- for(const b of G.booms){if(b.ring){const [sx,sy]=S(b.x,b.y),f=1-b.life/b.max,ef=b.nova?Math.min(1,f*2.2):f;c.globalAlpha=.85*(1-f);pring(c,sx,sy,b.r*TS*ef,b.col);if(b.nova){pring(c,sx,sy,Math.max(1,b.r*TS*ef-1),'#ffffff');c.fillStyle='#e4f7ff';for(let i=0;i<10;i++){const a=i*.628+b.x,rr=b.r*TS*ef*(.55+.3*((i*7)%3)/2);c.fillRect(Math.round(sx+Math.cos(a)*rr),Math.round(sy+Math.sin(a)*rr),1,1)}}c.globalAlpha=1}else drawBoom(c,b)}
+ for(const b of G.booms){if(b.ring){const [sx,sy]=S(b.x,b.y),f=1-b.life/b.max,ef=b.nova?Math.min(1,f*2.2):f;c.globalAlpha=.85*(1-f);if(b.hex){const R=b.r*TS*Math.min(1,f*2.5);c.globalAlpha=.32*(1-f);pdisc(c,sx,sy,R,'#1a0533');c.globalAlpha=.9*(1-f);pring(c,sx,sy,R,'#b04dff',0,0,2);pring(c,sx,sy,Math.max(1,R-3),'#e3b8ff',.3,f*6);c.globalAlpha=1;continue}pring(c,sx,sy,b.r*TS*ef,b.col);if(b.nova){pring(c,sx,sy,Math.max(1,b.r*TS*ef-1),'#ffffff');c.fillStyle='#e4f7ff';for(let i=0;i<10;i++){const a=i*.628+b.x,rr=b.r*TS*ef*(.55+.3*((i*7)%3)/2);c.fillRect(Math.round(sx+Math.cos(a)*rr),Math.round(sy+Math.sin(a)*rr),1,1)}}c.globalAlpha=1}else drawBoom(c,b)}
  // particles
  c.save();c.globalCompositeOperation='lighter';
  for(const p of G.parts){if(p.deb)continue;const [sx,sy]=S(p.x,p.y),s=Math.max(1,Math.round(p.sz*TS));c.globalAlpha=Math.max(0,p.life/p.max);if(p.streak){const [vx,vy]=land?[p.vy,p.vx]:[p.vx,p.vy],L=Math.hypot(vx,vy)||1;pline(c,sx,sy,sx-vx/L*3,sy-vy/L*3,p.col,1);continue}c.fillStyle=p.col;if(p.star){c.fillRect(sx-s,sy,s*2+1,1);c.fillRect(sx,sy-s,1,s*2+1)}else{c.beginPath();c.arc(sx+.5-(s&1?0:.5),sy+.5-(s&1?0:.5),s*.62,0,6.2832);c.fill()}}
