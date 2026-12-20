@@ -96,6 +96,10 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 #ban.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #ban small{display:block;font-weight:600;color:var(--dim);font-size:12.5px;margin-top:2px}
 #titleArt{width:150px;height:150px;display:block;margin:0 auto}
+#credit{margin:0 0 8px;font-size:15px;font-weight:800;letter-spacing:2px;color:var(--gold);text-shadow:0 0 8px #F0C94A88;opacity:0;animation:creditIn 1.2s .6s ease-out forwards,creditGlow 2.6s 1.8s ease-in-out infinite}
+@keyframes creditIn{from{opacity:0;transform:translateY(10px);letter-spacing:8px}to{opacity:1;transform:none;letter-spacing:2px}}
+@keyframes creditGlow{50%{text-shadow:0 0 14px #F0C94A,0 0 28px #b98cff}}
+@media (prefers-reduced-motion:reduce){#credit{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -127,6 +131,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
  <div class="ov on" id="oTitle"><div class="card">
   <canvas id="titleArt" width="300" height="300"></canvas>
   <h1>Spire Guardians</h1>
+  <div id="credit">Made by Jack T</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tPlay">▶ Play</button>
   <button class="big alt" id="tCont" style="display:none">⏯ Continue</button>
