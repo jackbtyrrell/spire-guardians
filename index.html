@@ -19,6 +19,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
 body{position:fixed;inset:0;overflow:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*,*::before,*::after{touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b,#ban,.sc td:nth-child(2),#eScore,#eBest,#credit,.spell span,.tb.new::before{font-family:var(--px);-webkit-font-smoothing:none;font-weight:400;letter-spacing:0}
 #top b,#ban b{font-weight:400}
@@ -1144,6 +1146,22 @@ function frame(now){
 addEventListener('resize',()=>{resize();if(MP)drawBg()});
 new ResizeObserver(()=>{resize()}).observe($('#stage'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!anyOv()){openOv('oPause')}});
+
+// keep the page still on phones: no pinch zoom, no double-tap zoom, no sliding around
+// (iPhone Safari ignores user-scalable=no, so the gestures are blocked here)
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+{let lastEnd=-1e9,sx=0,sy=0;
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t){sx=t.clientX;sy=t.clientY}},{passive:true});
+ document.addEventListener('touchend',e=>{const now=e.timeStamp,t=e.changedTouches[0],still=t&&Math.hypot(t.clientX-sx,t.clientY-sy)<12;
+  if(now-lastEnd<400&&still&&e.touches.length===0){e.preventDefault(); // a quick second tap would zoom: block it, then press the button ourselves
+   const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled)b.click()}
+  lastEnd=now},{passive:false});}
+const vpm=document.querySelector('meta[name=viewport]');
+function unzoom(){const c=vpm.content;vpm.content=c.replace('maximum-scale=1,','maximum-scale=1.01,');setTimeout(()=>{vpm.content=c;window.scrollTo(0,0)},60)}
+addEventListener('orientationchange',()=>setTimeout(unzoom,250));
+if(window.visualViewport){let zt=0;visualViewport.addEventListener('resize',()=>{clearTimeout(zt);zt=setTimeout(()=>{if(visualViewport.scale>1.01)unzoom()},400)})}
 
 // boot
 MP=buildMap(0);
