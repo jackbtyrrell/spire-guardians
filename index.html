@@ -937,23 +937,47 @@ function drawBg(){
  const c=bg.getContext('2d'),M=MP.M,cols=CW/TS,rows=CH/TS;RK=K;c.setTransform(K,0,0,K,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,CW,CH);
  const [ox,oy]=M.pts[0],W=(i,j)=>land?[j,i]:[i,j];
  const isP=(i,j)=>{const [x,y]=W(i,j);return MP.path.has(x+','+y)||(x===ox&&y===oy)};
- const R=rng(MP.i*31+1),gA=M.g1,gB=mix(M.g1,'#ffffff',.035),pD=mix(M.path,'#000000',.25),pL=mix(M.path,'#ffffff',.09),ed=M.edge,edD=mix(M.edge,M.path,.6);
- for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x0=i*TS,y0=j*TS;
-  if(isP(i,j)){c.fillStyle=M.path;c.fillRect(x0,y0,TS,TS);
-   for(let n=0;n<7;n++){c.fillStyle=R()<.5?pD:pL;c.fillRect(x0+2+(R()*12|0),y0+2+(R()*12|0),R()<.4?2:1,1)}
-   const up=isP(i,j-1),dn=isP(i,j+1),lf=isP(i-1,j),rt=isP(i+1,j);
-   c.fillStyle=edD;if(!up)c.fillRect(x0,y0+1,TS,1);if(!dn)c.fillRect(x0,y0+TS-2,TS,1);if(!lf)c.fillRect(x0+1,y0,1,TS);if(!rt)c.fillRect(x0+TS-2,y0,1,TS);
-   c.fillStyle=ed;if(!up)c.fillRect(x0,y0,TS,1);if(!dn)c.fillRect(x0,y0+TS-1,TS,1);if(!lf)c.fillRect(x0,y0,1,TS);if(!rt)c.fillRect(x0+TS-1,y0,1,TS);
-   if(up&&lf&&!isP(i-1,j-1))c.fillRect(x0,y0,1,1);if(up&&rt&&!isP(i+1,j-1))c.fillRect(x0+TS-1,y0,1,1);if(dn&&lf&&!isP(i-1,j+1))c.fillRect(x0,y0+TS-1,1,1);if(dn&&rt&&!isP(i+1,j+1))c.fillRect(x0+TS-1,y0+TS-1,1,1);
-  }else{c.fillStyle=(i+j)%2?gA:gB;c.fillRect(x0,y0,TS,TS);
-   for(let n=0;n<4;n++){c.fillStyle=hexA(ed,.06+R()*.12);c.fillRect(x0+(R()*16|0),y0+(R()*16|0),1,1)}
-   if(R()<.35){c.fillStyle=hexA(ed,.22);const tx=x0+2+(R()*11|0),ty=y0+3+(R()*10|0);c.fillRect(tx,ty,1,2);c.fillRect(tx+2,ty+1,1,1)}
-   c.fillStyle='rgba(0,0,0,.35)';if(isP(i,j-1))c.fillRect(x0,y0,TS,1);if(isP(i-1,j))c.fillRect(x0,y0,1,TS);
-   const [wx,wy]=W(i,j);if(!MP.deco.has(wx+','+wy)){c.fillStyle='rgba(255,255,255,.08)';for(const [a,b] of [[2,2],[TS-3,2],[2,TS-3],[TS-3,TS-3]])c.fillRect(x0+a,y0+b,1,1)}
-  }}
+ const R=rng(MP.i*31+1),gA=M.g1,gB=mix(M.g1,'#ffffff',.035),ed=M.edge,INK='#0a0614';
+ // grass: each tile is a slightly rounded raised slab with a lit top-left rim and a cel-shaded bottom-right rim
+ c.fillStyle=mix(M.g1,INK,.55);c.fillRect(0,0,CW,CH);
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){if(isP(i,j))continue;const x0=i*TS,y0=j*TS,base=(i+j)%2?gA:gB,gi=.55,tw=TS-2*gi;
+  c.save();c.beginPath();rrect(c,x0+gi,y0+gi,tw,tw,[2.6,2.6,2.6,2.6]);c.clip();
+  c.fillStyle=mix(base,'#ffffff',.13);c.fillRect(x0,y0,TS,TS);
+  c.fillStyle=mix(base,'#1a0c40',.42);c.beginPath();rrect(c,x0+gi+.8,y0+gi+.8,tw,tw,[2.6,2.6,2.6,2.6]);c.fill();
+  const gr=c.createLinearGradient(0,y0+gi,0,y0+TS-gi);gr.addColorStop(0,mix(base,'#ffffff',.05));gr.addColorStop(1,mix(base,INK,.08));
+  c.fillStyle=gr;c.beginPath();rrect(c,x0+gi+.75,y0+gi+.75,tw-1.5,tw-1.5,[2,2,2,2]);c.fill();
+  for(let n=0;n<4;n++){c.fillStyle=hexA(ed,.07+R()*.12);c.beginPath();c.arc(x0+2.5+R()*11,y0+2.5+R()*11,.42,0,6.2832);c.fill()}
+  if(R()<.4){const tx=x0+3.5+R()*9,ty=y0+5+R()*7;c.strokeStyle=hexA(ed,.3);c.lineWidth=.6;c.lineCap='round';c.beginPath();
+   for(const [bx,h,lean] of [[-1.1,1.7,-.6],[0,2.5,.2],[1.1,1.9,.7]]){c.moveTo(tx+bx,ty);c.quadraticCurveTo(tx+bx,ty-h*.6,tx+bx+lean,ty-h)}c.stroke()}
+  c.restore()}
+ // road: one smooth shape traced around all road tiles, rounded at every corner
+ const E=[];for(let j=-1;j<=rows;j++)for(let i=-1;i<=cols;i++){if(!isP(i,j))continue;
+  if(!isP(i,j-1))E.push([i,j,i+1,j]);if(!isP(i+1,j))E.push([i+1,j,i+1,j+1]);if(!isP(i,j+1))E.push([i+1,j+1,i,j+1]);if(!isP(i-1,j))E.push([i,j+1,i,j])}
+ const from=new Map();for(const e of E){const k=e[0]+','+e[1];if(!from.has(k))from.set(k,[]);from.get(k).push(e)}
+ const used=new Set(),loops=[];
+ for(const e0 of E){if(used.has(e0))continue;const P=[];let e=e0;while(e&&!used.has(e)){used.add(e);P.push([e[0]*TS,e[1]*TS]);e=(from.get(e[2]+','+e[3])||[]).find(q=>!used.has(q))}
+  const n=P.length,Q=P.filter((p,i)=>{const a=P[(i-1+n)%n],b=P[(i+1)%n];return (p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])!==0});if(Q.length>2)loops.push(Q)}
+ const roadPath=(g,r=5)=>{for(const Q of loops){const n=Q.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s0=m(Q[n-1],Q[0]);g.moveTo(s0[0],s0[1]);
+  for(let i=0;i<n;i++){const q=m(Q[i],Q[(i+1)%n]);g.arcTo(Q[i][0],Q[i][1],q[0],q[1],r)}g.closePath()}return g};
+ const road=roadPath(new Path2D());
+ c.save();c.clip(road);
+ // paving stones: little rounded slabs in staggered rows, same idea as the sprite pixels but bigger
+ c.fillStyle=mix(M.path,INK,.42);c.fillRect(0,0,CW,CH);
+ const pv=4;for(let y=0,row=0;y<CH;y+=pv,row++)for(let x=row%2?-pv/2:0;x<CW;x+=pv){const ci=Math.floor((x+pv/2)/TS),cj=Math.floor((y+pv/2)/TS);if(!isP(ci,cj)&&!isP(Math.floor(x/TS),cj)&&!isP(Math.floor((x+pv)/TS),cj))continue;
+  const v=R(),base=v<.35?mix(M.path,'#000000',.07+R()*.06):v>.8?mix(M.path,'#ffffff',.05+R()*.05):M.path,q=.32;
+  const gr=c.createLinearGradient(0,y+q,0,y+pv-q);gr.addColorStop(0,mix(base,'#ffffff',.12));gr.addColorStop(.45,base);gr.addColorStop(1,mix(base,'#1a0c40',.18));
+  c.fillStyle=gr;c.beginPath();rrect(c,x+q,y+q,pv-2*q,pv-2*q,[1.1,1.1,1.1,1.1]);c.fill()}
+ // sunken road: the grass casts a soft shadow onto the stones along the top-left edges
+ c.shadowColor='rgba(4,1,12,.75)';c.shadowBlur=3*K;c.shadowOffsetX=1.6*K;c.shadowOffsetY=1.6*K;
+ const hole=new Path2D();hole.rect(-40,-40,CW+80,CH+80);roadPath(hole);c.fillStyle=INK;c.fill(hole,'evenodd');
+ c.restore();
+ // glowing edge: bold ink line with a neon core that lights up the grass next to it
+ c.save();c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=2.8;c.stroke(road);
+ c.shadowColor=hexA(ed,.85);c.shadowBlur=5*K;c.strokeStyle=ed;c.lineWidth=1.1;c.stroke(road);c.shadowBlur=0;
+ c.strokeStyle=mix(ed,'#ffffff',.5);c.lineWidth=.4;c.stroke(road);c.restore();
  for(const [key,kind] of MP.deco){const [x,y]=key.split(',').map(Number);const [sx,sy]=S(x+.5,y+.5);
-  if(kind===0){glow(c,sx,sy,10,M.deco,.5);spr(c,'deco0_'+MP.i,sx,sy+1)}
-  else{spr(c,'deco1',sx,sy+2);c.fillStyle=M.deco;c.fillRect(sx+1,sy-1,2,2);glow(c,sx+2,sy,4,M.deco,.7)}}
+  if(kind===0){glow(c,sx,sy,10,M.deco,.5);shadow(c,sx+.5,sy+5,6,1.8,.7);spr(c,'deco0_'+MP.i,sx,sy+1)}
+  else{shadow(c,sx+.5,sy+5.5,6,1.8,.7);spr(c,'deco1',sx,sy+2);c.fillStyle=M.deco;c.fillRect(sx+1,sy-1,2,2);glow(c,sx+2,sy,4,M.deco,.7)}}
  c.drawImage(vignette(),0,0,CW,CH);
 }
 function drawCrystal(c,x,y,t,hurt){ // x,y = bottom centre
