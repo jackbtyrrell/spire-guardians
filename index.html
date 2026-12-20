@@ -207,7 +207,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
    <li>Tap a tower on the map to <b>upgrade</b> it. Each tower can pick <b>one path</b>, like <b>Exploding</b> (hits an area) <b>or</b> <b>Pierce</b> (shots go through a line). Picking one locks the other, but path upgrades also add extra damage.</li>
    <li>Some towers shoot far (<i class="ic i-t-shadow x1"></i> <i class="ic i-t-sun x1"></i> <i class="ic i-t-bolt x1"></i>), others hit everything close to them (<i class="ic i-t-ice x1"></i> Frost Nova, <i class="ic i-t-stone x1"></i> Stone Golem).</li>
    <li><i class="ic i-t-rune x1"></i> A Rune Circle with <b>True Sight</b> lets towers near it see invisible monsters.</li>
-   <li>Waves 10, 15, 20 and 25 are <b>big waves</b> with an <b>elite</b> <i class="ic i-crown x1"></i>. Elites have a special power (super armor, super fast, invisible, spawner or extra tough) and drop lots of gold. From wave 15, watch out for the <b>Dark Nova</b> elite: its purple blast stops nearby towers from shooting for a few seconds. Far-shooting towers can hit it from outside the blast. The boss gets a random power in some games too!</li>
+   <li>Waves 10, 15, 20 and 25 are <b>big waves</b> with an <b>elite</b> <i class="ic i-crown x1"></i>. Elites have a special power (super armor, super fast, invisible, spawner or extra tough) and drop lots of gold. From wave 12 a <b>Teleporter</b> elite jumps ahead on the road (a ring shows where it will land); freezing, stunning or cursing it stops the jump. From wave 15, watch out for the <b>Dark Nova</b> elite: its purple blast stops nearby towers from shooting for a few seconds. Far-shooting towers can hit it from outside the blast. The boss gets a random power in some games too!</li>
    <li>Press <i class="ic i-play x1"></i> at the top to send the next wave. Sending it early (<i class="ic i-ffwd x1"></i>) while monsters are still out gives <b>bonus gold</b>.</li>
    <li>Tips and news pop up at the top. Tap anywhere to close them.</li>
    <li>Don't let monsters reach the Crystal Spire. You have 20 lives and one second chance.</li>
@@ -346,10 +346,13 @@ const TRAITS={
  brood:{n:'Spawner',boss:'Hive Titan',info:'Keeps making more monsters!',col:'#2fd3a0'},
  tough:{n:'Extra Tough',boss:'Giant Titan',info:'Tons of extra health!',col:'#ff8fa3'},
  hex:{n:'Dark Nova',info:'Its dark blast stops nearby towers from shooting for a few seconds!',col:'#b04dff',elite:1},
+ blink:{n:'Teleporter',info:'Teleports ahead on the road! Freezing, stunning or cursing it stops it.',col:'#3ff0ff',elite:1},
 };
-// boss powers; Dark Nova is for elites only (from wave 15)
+// boss powers; Teleporter (from wave 12) and Dark Nova (from wave 15) are for elites only
 const TRAITK=Object.keys(TRAITS).filter(k=>!TRAITS[k].elite);
 const HEX={every:4.5,r:2,stop:2.5};
+// Teleporter: every 5s it jumps to the farthest road point within 2.6 tiles (at most 4.5 tiles further along), shown 0.7s ahead
+const BLINK={every:5,r:2.6,max:4.5,warn:.7};
 function applyTrait(e,tr,boss){e.trait=tr;
  if(tr==='armored'){e.armor+=boss?7:5;if(boss)e.hp*=.85}
  if(tr==='swift'){e.spd*=boss?1.5:1.6;if(boss)e.hp*=.75}
@@ -357,6 +360,7 @@ function applyTrait(e,tr,boss){e.trait=tr;
  if(tr==='brood'){e.brood=boss?3.5:4;e.broodN=boss?3:2;if(boss)e.hp*=.75}
  if(tr==='tough'){e.hp*=boss?1.25:1.6;if(boss)e.spd*=.85}
  if(tr==='hex'){e.hex=HEX.every;e.hexCd=2;e.hp*=1.3}
+ if(tr==='blink'){e.blink=BLINK.every;e.blinkCd=3;e.hp*=1.1}
  e.max=e.hp}
 const bossName=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].boss:EN.boss.name;
 const bossInfo=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].info:'The final boss. Huge and armored!';
@@ -395,6 +399,7 @@ const SFX={
  combo:(a,t)=>{[784,988,1175,1568].forEach((f,i)=>osc(a,t+i*.05,'square',f,0,.1,.03))},
  wave:(a,t)=>{osc(a,t,'sawtooth',196,0,.4,.04);osc(a,t+.15,'sawtooth',262,0,.5,.04)},
  unlock:(a,t)=>{[523,659,784,1047].forEach((f,i)=>osc(a,t+i*.09,'triangle',f,0,.25,.06))},
+ blink:(a,t)=>{osc(a,t,'sine',500,1900,.12,.05);osc(a,t+.06,'triangle',1500,700,.14,.03)},
  hex:(a,t)=>{osc(a,t,'sawtooth',300,70,.45,.05);osc(a,t+.04,'square',150,45,.4,.025)},
  win:(a,t)=>{[523,659,784,1047,784,1047].forEach((f,i)=>osc(a,t+i*.14,'triangle',f,0,.3,.07))},
  lose:(a,t)=>{[392,330,262,196].forEach((f,i)=>osc(a,t+i*.2,'triangle',f,0,.35,.07))},
@@ -491,10 +496,10 @@ function makeWave(n){
  if(n===30){group('blob',10);group('imp',8);q.push({type:'boss',at:t});t+=3;group('brute',10);group('heal',5);group('bat',8);return{q,debut:'boss'}}
  const B=(8+n*1.6)*(big?1.5:1),avail=Object.keys(DEBUT).filter(k=>DEBUT[k]<=n);
  // elites: a stronger monster with a special power. Always one on big waves, sometimes on others
- const elite=()=>{const ty=avail.filter(k=>k!=='imp')[R()*(avail.length-1)|0]||'blob';const ks=n>=16?[...TRAITK,'hex']:TRAITK;q.push({type:ty,at:t,elite:n===15?'hex':ks[R()*ks.length|0]});t+=1.5};
+ const elite=()=>{const ty=avail.filter(k=>k!=='imp')[R()*(avail.length-1)|0]||'blob';const ks=[...TRAITK,...(n>=13?['blink']:[]),...(n>=16?['hex']:[])];q.push({type:ty,at:t,elite:n===12?'blink':n===15?'hex':ks[R()*ks.length|0]});t+=1.5};
  for(const k in DEBUT)if(DEBUT[k]===n&&n>1)debut=k;
  if(debut){group('blob',B*.45);group(debut,B*.55);if(big)elite();return{q,debut,big}}
- const k=n<6?2:3;for(let i=0;i<k;i++){group(avail[R()*avail.length|0],B/k);if(i===0&&(big||(n>=11&&R()<.3)))elite()}
+ const k=n<6?2:3;for(let i=0;i<k;i++){group(avail[R()*avail.length|0],B/k);if(i===0&&(big||n===12||(n>=11&&R()<.3)))elite()}
  return{q,debut,big};
 }
 function callWave(){
@@ -517,6 +522,7 @@ function spawn(type,w,d=0,elite=null){
  if(def.boss){e.name=bossName();if(G.bossTrait&&TRAITS[G.bossTrait])applyTrait(e,G.bossTrait,true)}
  if(elite){applyTrait(e,elite,false);e.hp*=2.5;e.max=e.hp;e.elite=true;e.goldM=5;e.lives=def.lives+1;
   if(!G.seen.elite){G.seen.elite=1;banner('Elite!',`${ic('crown',1)} Monsters with a crown have a special power and drop lots of gold.`)}
+  if(elite==='blink'&&!G.seen.blink){G.seen.blink=1;banner('Teleporter!',`${ic('crown',1)} It jumps ahead on the road. Freeze, stun or curse it to stop it!`,{red:1,ms:6000})}
   if(elite==='hex'&&!G.seen.hex){G.seen.hex=1;banner('Dark Nova!',`${ic('crown',1)} Its blast stops towers near it from shooting. Far-shooting towers can still hit it!`,{red:1,ms:6000})}}
  w.alive++;G.enemies.push(e);setPos(e);return e;
 }
@@ -657,6 +663,9 @@ function step(dt){
   if(e.dead)continue;
   e.curse=Math.max(0,e.curse-dt);e.slowT=Math.max(0,e.slowT-dt);e.frz=Math.max(0,e.frz-dt);if(e.frzCd>0)e.frzCd-=dt;e.stun=Math.max(0,e.stun-dt);e.chillT=Math.max(0,e.chillT-dt);e.hitT=Math.max(0,e.hitT-dt);e.sq=Math.max(0,(e.sq||0)-dt);
   if(e.def.heal){e.hcd-=dt;if(e.hcd<=0){e.hcd=2;G.booms.push({x:e.x,y:e.y,r:1.5,life:.5,max:.5,col:'#7dffa0',ring:1});for(const o of G.enemies){if(o.dead||dist(o,e)>1.5)continue;o.hp=Math.min(o.max,o.hp+o.max*(o.def.boss?.02:.1))}}}
+  if(e.blink){const held=e.frz>0||e.stun>0||e.curse>0||(e.blk&&!e.def.fly);
+   if(held){if(e.blinkTo){e.blinkTo=null;e.blinkCd=Math.max(e.blinkCd,BLINK.warn+.4)}}
+   else{e.blinkCd-=dt;if(e.blinkCd<=BLINK.warn&&!e.blinkTo)e.blinkTo=blinkTarget(e)||{none:1};if(e.blinkCd<=0)doBlink(e)}}
   if(e.hex&&!(e.frz>0||e.stun>0)){e.hexCd-=dt;if(e.hexCd<=0){e.hexCd=e.hex;hexBlast(e)}}
   if(e.def.boss||e.brood){e.scd-=dt;if(e.scd<=0){e.scd=e.brood||5;for(let i=0;i<(e.broodN||2);i++)spawn('imp',e.w,Math.max(0,e.d-.3*i))}}
   const stopped=e.frz>0||e.stun>0||(e.blk&&!e.def.fly);
@@ -714,6 +723,13 @@ function fxReset(){FX.stop=0;FX.slow=0;FX.zoom=null;FX.inv=0;FX.imp.length=0;FX.
 function hitStop(s,gap=.35){if(gap&&FX.now-FX.lastStop<gap)return;if(s>FX.stop){FX.stop=s;FX.lastStop=FX.now+s}}
 function invFrame(s=.05){if(!RM)FX.inv=Math.max(FX.inv,s)}
 function impStar(x,y,r,col,life=.12){if(FX.imp.length<48)FX.imp.push({x,y,r,col,life,max:life,rot:Math.random()*6.28,n:7+(Math.random()*4|0)})}
+function blinkTarget(e){
+ if(e.def.fly){const d=Math.min(e.d+BLINK.r,MP.flyLen-.6);if(d<=e.d+.5)return null;const f=d/MP.flyLen;return{d,x:MP.start.x+(MP.end.x-MP.start.x)*f,y:MP.start.y+(MP.end.y-MP.start.y)*f}}
+ let best=null;for(const q of MP.samples){if(q.d<=e.d+1||q.d>e.d+BLINK.max||q.d>MP.len-.6)continue;if(Math.hypot(q.x-e.x,q.y-e.y)<=BLINK.r&&(!best||q.d>best.d))best=q}
+ return best&&{d:best.d,x:best.x,y:best.y}}
+function doBlink(e){const to=e.blinkTo;e.blinkTo=null;e.blinkCd=e.blink;if(!to||to.none||to.d<=e.d+.3)return;
+ const poof=(x,y)=>{G.booms.push({x,y,r:.75,life:.35,max:.35,col:'#3ff0ff',ring:1});sparkle(x,y,'#3ff0ff',10);sparkle(x,y,'#ffffff',4)};
+ poof(e.x,e.y);e.d=to.d;setPos(e);poof(e.x,e.y);e.sq=.14;e.kp=2;sfx('blink')}
 function hexBlast(e){
  G.booms.push({x:e.x,y:e.y,r:HEX.r,life:.6,max:.6,col:'#b04dff',ring:1,hex:1});sfx('hex');let n=0;
  for(const t of G.towers){const D=TW[t.k];if(D.eco||D.aura||D.summon||Math.hypot(t.x-e.x,t.y-e.y)>HEX.r+.15)continue;
@@ -1012,8 +1028,10 @@ function drawTower(c,k,x,y,t,lv,sel,ph=0){ // x,y = tile top-left
 const EFR={bat:10,imp:6};
 function drawEnemy(c,e,t){
  const d=e.def,[x,y]=S(e.x,e.y),n=e.type+(Math.floor(t*(EFR[e.type]||3)+e.ph)%2),s=SPR[n],hw=s.width>>1,hh=s.height>>1;
- let a=1;if(e.inv&&!e.rev)a=.16+.1*Math.sin(t*6+e.ph);if(d.ghost)a*=.85;
+ let a=1;if(e.inv&&!e.rev)a=.16+.1*Math.sin(t*6+e.ph);if(e.blinkTo&&!e.blinkTo.none)a*=.55+.45*Math.abs(Math.sin(t*22));if(d.ghost)a*=.85;
  if(e.elite&&a>.5){glow(c,x,y,hw+7,TRAITS[e.trait].col,.55+.15*Math.sin(t*5));if(e.trait==='swift'){c.fillStyle='#ffd94a';for(let i=0;i<3;i++)c.fillRect(x-hw-4-((t*20+i*3|0)%5),y-2+i*2,2,1)}
+  if(e.blink){const g=Math.floor(t*9+e.ph)%3;c.fillStyle='#3ff0ff';c.fillRect(x-hw-2+g*2,y-hh+((g*5)%(hh*2+1)),1,1);c.fillRect(x+hw+1-g,y+hh-1-g*2,1,1);
+   const to=e.blinkTo;if(to&&!to.none){const f=Math.max(0,e.blinkCd)/BLINK.warn,[tx,ty]=S(to.x,to.y);c.globalAlpha=.9*(1-f*.6);pring(c,tx-.5,ty-.5,5+f*5,'#3ff0ff',.35,t*6,1.7);pdisc(c,tx-.5,ty-.5,1.2,'#ffffff');c.globalAlpha=.35*(1-f*.5);pline(c,x,y,tx,ty,'#3ff0ff',1,3,t*20);c.globalAlpha=1}}
   if(e.hex)for(let i=0;i<4;i++){const q=t*2.2+i*1.571;pdisc(c,x+Math.cos(q)*(hw+4)-.5,y+Math.sin(q)*(hh+3)-.5,1,i%2?'#e3b8ff':'#7a2bd6')}
   if(e.hex&&e.hexCd<.9){const f=e.hexCd/.9;c.globalAlpha=.85*(1-f);pring(c,x,y,hw+2+f*HEX.r*TS,'#c77dff',.25,t*5,1.5);c.globalAlpha=1}}
  if(d.boss)glow(c,x,y,26,'#ff3d6e',.35+.1*Math.sin(t*3));else glow(c,x,y,Math.max(6,Math.round(s.width*.8)),d.col,.22*a);
