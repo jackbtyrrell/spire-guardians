@@ -48,8 +48,8 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 #panel{grid-area:panel;padding:6px 8px 8px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:auto}
 #bNext{gap:5px;min-width:62px}
 #top #bNext:disabled{opacity:.45}
-#bar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-@media (orientation:landscape){#bar{grid-template-columns:repeat(4,1fr)}}
+#bar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+@media (orientation:landscape){#bar{grid-template-columns:repeat(5,1fr)}}
 .tb{position:relative;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .tb canvas,.uh canvas{width:32px;height:40px;flex:none}
 .tb .c{font-size:8px;color:var(--gold);height:11px;line-height:11px}
@@ -58,7 +58,8 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 .tb.poor .c{color:#8b7f6a}
 .tb.poor canvas{opacity:.5}
 .tb.lock canvas{opacity:.18}
-.tb.lock .c{color:var(--dim);font-size:7px}
+.tb.lock .c{color:var(--dim);font-size:6px}
+.rs{color:#ff8fa3;white-space:nowrap}
 .tb.lock::after{content:"";position:absolute;top:13px;left:50%;margin-left:-10px;width:20px;height:20px;background:var(--lockim) center/100% 100% no-repeat}
 .tb.new::before{content:"NEW";position:absolute;top:3px;right:3px;background:#ff5fa2;color:#fff;font-size:6px;padding:2px 3px;z-index:1}
 #upv{display:none;flex-direction:column;gap:7px}
@@ -214,7 +215,10 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
    <li>Tap a tower at the bottom, tap a spot on the map, then <b>tap the same spot again</b> to build.</li>
    <li>Tap a tower on the map to <b>upgrade</b> it. Each tower can pick <b>one path</b>, like <b>Exploding</b> (hits an area) <b>or</b> <b>Pierce</b> (shots go through a line). Picking one locks the other, but path upgrades also add extra damage.</li>
    <li><i class="ic i-crown x1"></i> Max a tower's path to open its <b>Legend</b> upgrade. It costs a lot but gives a huge power, like the Summoner's <b>Champion</b> or Frost Nova's <b>Absolute Zero</b>. The Gold Well's opens when <b>More gold</b> is maxed.</li>
-   <li>Some towers shoot far (<i class="ic i-t-shadow x1"></i> <i class="ic i-t-sun x1"></i> <i class="ic i-t-bolt x1"></i>), others hit everything close to them (<i class="ic i-t-ice x1"></i> Frost Nova, <i class="ic i-t-stone x1"></i> Stone Golem).</li>
+   <li>Some towers shoot far (<i class="ic i-t-sniper x1"></i> <i class="ic i-t-shadow x1"></i> <i class="ic i-t-bolt x1"></i>), others hit everything close to them (<i class="ic i-t-ice x1"></i> Frost Nova, <i class="ic i-t-stone x1"></i> Stone Golem).</li>
+   <li><i class="ic i-t-sniper x1"></i> The <b>Sniper</b> shoots across the map but very slowly. Half its shots <b>CRIT</b> for 50× damage, so it is great against bosses.</li>
+   <li><i class="ic i-t-sun x1"></i> The <b>Sun Beam</b> gets stronger the longer it stays on one monster. It starts over on a new one, so place it where monsters bunch up.</li>
+   <li>On Normal and Hard, monsters <b>adapt</b>. If one tower type does most of the work, they start to resist it. Mix your towers!</li>
    <li><i class="ic i-t-rune x1"></i> A Rune Circle with <b>True Sight</b> lets towers near it see invisible monsters.</li>
    <li>Waves 10, 15, 20 and 25 are <b>big waves</b> with an <b>elite</b> <i class="ic i-crown x1"></i>. Elites have a special power (super armor, super fast, invisible, spawner or extra tough) and drop lots of gold. From wave 12 a <b>Teleporter</b> elite jumps ahead on the road (a ring shows where it will land); freezing, stunning or cursing it stops the jump. From wave 15, watch out for the <b>Dark Nova</b> elite: its purple blast stops nearby towers from shooting for a few seconds. Far-shooting towers can hit it from outside the blast. The boss gets a random power in some games too!</li>
    <li>Press <i class="ic i-play x1"></i> at the top to send the next wave. Sending it early (<i class="ic i-ffwd x1"></i>) while monsters are still out gives <b>bonus gold</b>.</li>
@@ -275,16 +279,17 @@ const MAPS=[
 const DIFFS=[{name:'Easy',hp:.6,gold:1.15,sc:.6},{name:'Normal',hp:1,gold:1,sc:1},{name:'Hard',hp:1.35,gold:.9,sc:1.6}];
 
 const TW={
- bolt:{name:'Magic Bolt',cost:50,unlock:1,col:'#CC79A7',range:2.8,rate:1.6,dmg:9,proj:9,magic:1,desc:'Fast magic zaps at one monster.'},
- zap:{name:'Lightning',cost:80,unlock:1,col:'#F0E442',range:2.4,rate:.8,dmg:13,chain:2,instant:1,magic:1,desc:'Zaps jump from monster to monster.'},
- fire:{name:'Fire',cost:100,unlock:3,col:'#D55E00',range:2.3,rate:.6,dmg:16,proj:6,splash:.9,burn:6,fire:1,desc:'Fireballs explode and set monsters on fire. Shatters frozen monsters!'},
+ bolt:{name:'Magic Bolt',cost:50,unlock:1,col:'#CC79A7',range:2.6,rate:1.6,dmg:9,proj:9,magic:1,desc:'Fast magic zaps at one monster.'},
+ zap:{name:'Lightning',cost:95,unlock:1,col:'#F0E442',range:2.3,rate:.8,dmg:13,chain:2,instant:1,magic:1,desc:'Zaps jump from monster to monster.'},
+ fire:{name:'Fire',cost:120,unlock:1,col:'#D55E00',range:2.2,rate:.6,dmg:16,proj:6,splash:.9,burn:6,fire:1,desc:'Fireballs explode and set monsters on fire. Shatters frozen monsters!'},
+ sniper:{name:'Sniper',cost:140,unlock:3,col:'#ff5f7a',range:6,rate:.13,dmg:8,crit:.5,critX:50,snipe:1,desc:'Shoots across the map, but very slowly. Half its shots CRIT for 50× damage!'},
  ice:{name:'Frost Nova',cost:90,unlock:5,col:'#56B4E9',range:1.6,rate:.7,dmg:4,nova:1,slow:.45,magic:1,desc:'Frost blasts all around it slow monsters. 3 blasts FREEZE them!'},
  gold:{name:'Gold Well',cost:110,unlock:7,col:'#E69F00',range:1.8,eco:1,desc:'Doesn’t attack. Gives you extra gold after every wave.'},
- poison:{name:'Poison Vine',cost:110,unlock:9,col:'#009E73',range:2.5,rate:.9,dmg:4,proj:7,poison:7,desc:'Poison keeps hurting monsters. Lightning spreads it!'},
+ poison:{name:'Poison Vine',cost:110,unlock:9,col:'#009E73',range:2.4,rate:.9,dmg:4,proj:7,poison:7,desc:'Poison keeps hurting monsters. Lightning spreads it!'},
  stone:{name:'Stone Golem',cost:140,unlock:11,col:'#c9a27a',range:1.7,rate:.4,dmg:48,proj:5,stun:.6,ground:1,desc:'Huge punches that stun. Can’t hit flying bats.'},
- shadow:{name:'Shadow Curse',cost:120,unlock:13,col:'#8f7dff',range:3,rate:.9,dmg:7,proj:8,curse:1,magic:1,desc:'Cursed monsters take extra damage. Sees invisible monsters!'},
- sun:{name:'Sun Beam',cost:170,unlock:15,col:'#fff1a0',range:3,rate:5,dmg:2.6,beam:1,magic:1,desc:'A laser that gets stronger the longer it hits.'},
- wind:{name:'Wind',cost:130,unlock:17,col:'#9ff0e0',range:2.5,rate:.5,dmg:6,proj:7,push:1.2,pierce:3,desc:'Blows monsters back down the road.'},
+ shadow:{name:'Shadow Curse',cost:120,unlock:13,col:'#8f7dff',range:2.7,rate:.9,dmg:7,proj:8,curse:1,magic:1,desc:'Cursed monsters take extra damage. Sees invisible monsters!'},
+ sun:{name:'Sun Beam',cost:170,unlock:15,col:'#fff1a0',range:2.2,rate:5,dmg:2.6,beam:1,magic:1,desc:'A short laser that powers up the longer it stays on one monster.'},
+ wind:{name:'Wind',cost:130,unlock:17,col:'#9ff0e0',range:2.4,rate:.5,dmg:6,proj:7,push:1.2,pierce:3,desc:'Blows monsters back down the road.'},
  rune:{name:'Rune Circle',cost:150,unlock:19,col:'#ff9ad5',range:1.6,aura:1,desc:'Boosts nearby towers, or helps them see invisible monsters.'},
  summon:{name:'Summoner',cost:160,unlock:21,col:'#56e39f',range:2,summon:1,desc:'Calls guardians that block the road near it.'},
 };
@@ -310,20 +315,25 @@ const UPG={
  guard:{n:'Strength',e:'shield',d:'Guardians are tougher and hit harder.'},
  more:{n:'More guardians',e:'more',d:'One more guardian.'},
  quick:{n:'Quick return',e:'restart',d:'Guardians come back faster.'},
+ head:{n:'Headshot',e:'skull',d:'Crits hit even harder: +15× damage.'},
+ cloud:{n:'Poison cloud',e:'cloud',d:'Shots leave a cloud that poisons monsters in it.'},
+ focus:{n:'Focus',e:'sparkle',d:'The laser powers up faster and higher on one monster.'},
 };
 // some towers word a shared upgrade their own way
-const UPGX={sun:{multi:{n:'More beams',e:'multi',d:'Fires one more laser at a second monster.'},pierce:{n:'Pierce',e:'pierce',d:'The laser also burns monsters behind its target.'}}};
+const UPGX={sniper:{crit:{n:'Steady aim',e:'crit',d:'+10% chance to CRIT.'},pierce:{n:'Pierce',e:'pierce',d:'The bullet flies on through one more monster.'}},
+ sun:{multi:{n:'More beams',e:'multi',d:'Fires one more laser at a second monster.'},pierce:{n:'Pierce',e:'pierce',d:'The laser also burns monsters behind its target.'}}};
 const UG=(k,u)=>(UPGX[k]&&UPGX[k][u])||UPG[u];
 // each tower: core upgrades anyone can buy, plus two paths. Buying one path locks the other.
 const UPS={
  bolt:{core:['dmg','speed','range'],path:['multi','pierce']},
  zap:{core:['dmg','speed','range'],path:['bounce','boom']},
  fire:{core:['dmg','speed','crit'],path:['boom','pierce']},
+ sniper:{core:['dmg','speed','crit'],path:['head','pierce']},
  ice:{core:['dmg','speed'],path:['deep','frost']},
- poison:{core:['dmg','speed','range'],path:['bounce','boom']},
+ poison:{core:['dmg','speed','range'],path:['bounce','cloud']},
  stone:{core:['dmg','speed','crit'],path:['boom','pierce']},
  shadow:{core:['dmg','speed','range'],path:['multi','bounce']},
- sun:{core:['dmg','speed','range'],path:['multi','pierce']},
+ sun:{core:['dmg','focus','range'],path:['multi','pierce']},
  wind:{core:['dmg','speed'],path:['pierce','multi']},
  gold:{core:['cash','lucky','range'],path:[]},
  rune:{core:['range'],path:['power','sight']},
@@ -344,7 +354,8 @@ const LEG={
  poison:{n:'Plague',d:'Double poison. Beaten monsters burst and poison others.'},
  stone:{n:'Earthquake',d:'Every 5s an earthquake hurts and stuns monsters around it.'},
  shadow:{n:'Doom',d:'Marks the strongest monster: 2s later it loses 30% health.'},
- sun:{n:'Solar Flare',d:'Lasers start at full power. Every 6s a flare burns all in range.'},
+ sniper:{n:'Deadeye',d:'Crits beat any monster at once. Boss crits take 5% of its health.'},
+ sun:{n:'Solar Flare',d:'Power stays when it switches targets. Every 6s a flare burns all.'},
  wind:{n:'Tornado',d:'Every 5s a tornado runs back down the road, pushing monsters.'},
  rune:{n:'Ley Nexus',d:'Bigger circle: +80% speed and damage, and towers see invisible.'},
  summon:{n:'Champion',d:'A guardian becomes a huge Champion that smashes all near it.'},
@@ -359,7 +370,7 @@ const EN={
  imp:{name:'Speedy Imp',hp:16,spd:2.1,gold:3,lives:1,r:.21,col:'#ff6a3c',atk:4,info:'Super fast but weak.'},
  brute:{name:'Armor Brute',hp:110,spd:.6,gold:9,lives:2,r:.36,col:'#a8afc4',armor:3,atk:18,info:'Heavy armor blocks small hits. Use big hits!'},
  ghost:{name:'Ghost',hp:40,spd:1.15,gold:5,lives:1,r:.27,col:'#e4ecff',ghost:1,atk:6,info:'Magic barely hurts it. FIRE hurts it a lot!'},
- bat:{name:'Bat Swarm',hp:16,spd:1.25,gold:3,lives:1,r:.21,col:'#CC79A7',fly:1,atk:0,info:'Flies straight to the crystal, skipping the road.'},
+ bat:{name:'Bat Swarm',hp:14,spd:1.12,gold:3,lives:1,r:.21,col:'#CC79A7',fly:1,atk:0,info:'Flies straight to the crystal, skipping the road.'},
  split:{name:'Splitter',hp:55,spd:.95,gold:5,lives:1,r:.31,col:'#2fd3a0',split:1,atk:8,info:'Splits into 2 little monsters.'},
  mini:{name:'Mini Splitter',hp:16,spd:1.35,gold:2,lives:1,r:.19,col:'#2fd3a0',atk:3,info:''},
  heal:{name:'Healer',hp:50,spd:.9,gold:7,lives:1,r:.29,col:'#7dffa0',heal:1,atk:4,info:'Heals monsters near it. Beat it first!'},
@@ -417,6 +428,7 @@ const SFX={
  stone:(a,t)=>{osc(a,t,'square',120,60,.15,.05);noise(a,t,.12,.06,600)},
  shadow:(a,t)=>osc(a,t,'sine',500,250,.14,.04),
  wind:(a,t)=>noise(a,t,.3,.05,2500),
+ sniper:(a,t)=>{noise(a,t,.07,.09,7000);osc(a,t,'square',1600,180,.09,.04)},
  boom:(a,t)=>{noise(a,t,.35,.09,900);osc(a,t,'sine',140,50,.3,.07)},
  pop:(a,t)=>osc(a,t,'square',620,980,.06,.025),
  coin:(a,t)=>{osc(a,t,'square',990,0,.06,.03);osc(a,t+.06,'square',1320,0,.1,.03)},
@@ -461,13 +473,13 @@ const SM=()=>DIFFS[G.diff].sc*MAPS[G.map].sc;
 const hpMul=n=>(1+.12*(n-1)+.005*(n-1)*(n-1))*DIFFS[G.diff].hp*MAPS[G.map].hp;
 function newGame(mapI,diff){
  MP=buildMap(mapI);
- G={map:mapI,diff,gold:150,lives:20,wave:0,cleared:0,retry:false,score:0,speed:1,over:false,t:0,
+ G={map:mapI,diff,gold:175,lives:20,wave:0,cleared:0,retry:false,score:0,speed:1,over:false,t:0,
   towers:[],enemies:[],waves:[],proj:[],parts:[],texts:[],bolts:[],booms:[],zones:[],
-  unl:['bolt','zap'],seen:{},flash:0,seed:1+(Math.random()*1e6|0),bossTrait:Math.random()<.35?'classic':TRAITK[Math.random()*TRAITK.length|0]};
+  unl:Object.keys(TW).filter(k=>TW[k].unlock<=1),seen:{},dmgBy:{},share:{},adapt:{},flash:0,seed:1+(Math.random()*1e6|0),bossTrait:Math.random()<.35?'classic':TRAITK[Math.random()*TRAITK.length|0]};
  ui.buildSel=null;ui.preview=null;ui.sel=null;fxReset();popClear();
  resize();buildBar();refreshPanel();reservePanel(true);resize();
 }
-function snapshot(){return{v:1,map:G.map,diff:G.diff,gold:G.gold,lives:G.lives,wave:G.wave,cleared:G.cleared,retry:G.retry,score:G.score,unl:G.unl,seen:G.seen,seed:G.seed,bossTrait:G.bossTrait,
+function snapshot(){return{v:1,map:G.map,diff:G.diff,gold:G.gold,lives:G.lives,wave:G.wave,cleared:G.cleared,retry:G.retry,score:G.score,unl:G.unl,seen:G.seen,seed:G.seed,bossTrait:G.bossTrait,share:G.share,adapt:G.adapt,
  towers:G.towers.map(t=>({k:t.k,c:t.c,r:t.r,up:t.up,mode:t.mode,spent:t.spent,leg:t.leg||0}))}}
 function save(){if(G&&!G.over&&fieldClear())ls.set('sg.save2',snapshot())}
 // portrait: give the panel the height of its tallest view (the upgrade view), so the board
@@ -481,22 +493,22 @@ function reservePanel(force){const P=$('#panel');if(!G)return;
  const fake=mkTower('bolt',-9,-9);ui.sel=fake;refreshUp();show(true);const b=P.offsetHeight;
  ui.sel=sel;P.style.minHeight=Math.max(a,b)+'px';refreshPanel()}
 function loadGame(s){
- newGame(s.map,s.diff);Object.assign(G,{gold:s.gold,lives:s.lives,wave:s.wave,cleared:s.cleared,retry:s.retry,score:s.score,unl:s.unl,seen:s.seen||{}});if(s.seed)G.seed=s.seed;if(s.bossTrait)G.bossTrait=s.bossTrait;
+ newGame(s.map,s.diff);Object.assign(G,{gold:s.gold,lives:s.lives,wave:s.wave,cleared:s.cleared,retry:s.retry,score:s.score,unl:s.unl,seen:s.seen||{}});if(s.seed)G.seed=s.seed;if(s.bossTrait)G.bossTrait=s.bossTrait;if(s.share)G.share=s.share;if(s.adapt)G.adapt=s.adapt;
  for(const o of s.towers){const t=mkTower(o.k,o.c,o.r);t.up=o.up||{};t.mode=o.mode||0;t.spent=o.spent||TW[o.k].cost;t.leg=o.leg||0;G.towers.push(t);if(t.k==='summon')anchor(t)}
  buildBar();refreshPanel();
 }
 const fieldClear=()=>G.waves.length===0&&G.enemies.length===0;
 
 // ---------------- towers ----------------
-function mkTower(k,c,r){return{id:++TID,k,c,r,x:c+.5,y:r+.5,up:{},cd:0,mode:0,spent:TW[k].cost,ramp:{},beams:[],mins:[],buf:null,ad:null,fireT:0}}
+function mkTower(k,c,r){return{id:++TID,k,c,r,x:c+.5,y:r+.5,up:{},cd:0,mode:TW[k].snipe?2:0,spent:TW[k].cost,ramp:{},beams:[],mins:[],buf:null,ad:null,fireT:0}}
 const lvl=(t,u)=>t.up[u]||0;
 const totalLvl=t=>Object.values(t.up).reduce((a,b)=>a+b,0);
 function stats(t){
  const D=TW[t.k],b=t.buf||{rate:1,dmg:1,range:1};
  const pth=pathOf(t),dm=(1+.35*lvl(t,'dmg'))*(1+.5*lvl(t,'frost'))*(1+(pth?.1*lvl(t,pth):0))*b.dmg;
- return{range:D.range*(1+.15*lvl(t,'range'))*(D.aura||D.eco?1:b.range)*(t.leg&&D.aura?1.4:1),rate:(D.rate||0)*(1+.25*lvl(t,'speed'))*b.rate,dmg:(D.dmg||0)*dm,dmgMul:dm,
-  n:1+lvl(t,'multi'),splash:(D.splash||0)+(lvl(t,'boom')?.35+.25*lvl(t,'boom'):0),bounce:lvl(t,'bounce'),pierce:(D.pierce||0)+lvl(t,'pierce'),crit:.1*lvl(t,'crit'),
-  slow:Math.min(.8,(D.slow||0)+.08*lvl(t,'frost')),frzDur:1.3+.4*lvl(t,'deep'),chillNeed:lvl(t,'deep')?2:3};
+ return{range:D.range*(1+.12*lvl(t,'range'))*(D.aura||D.eco?1:b.range)*(t.leg&&D.aura?1.4:1),rate:(D.rate||0)*(1+.25*lvl(t,'speed'))*b.rate,dmg:(D.dmg||0)*dm,dmgMul:dm,
+  n:1+lvl(t,'multi'),splash:(D.splash||0)+(lvl(t,'boom')?.35+.25*lvl(t,'boom'):0),bounce:lvl(t,'bounce'),pierce:(D.pierce||0)+lvl(t,'pierce'),crit:(D.crit||0)+.1*lvl(t,'crit'),critX:(D.critX||3)+15*lvl(t,'head'),
+  focusCap:3+1.5*lvl(t,'focus'),focusRate:.8+.3*lvl(t,'focus'),slow:Math.min(.8,(D.slow||0)+.08*lvl(t,'frost')),frzDur:1.3+.4*lvl(t,'deep'),chillNeed:lvl(t,'deep')?2:3};
 }
 const canBuild=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS&&!MP.path.has(c+','+r)&&!MP.deco.has(c+','+r)&&!G.towers.some(t=>t.c===c&&t.r===r);
 function build(k,c,r){
@@ -565,15 +577,25 @@ function setPos(e){
 }
 function waveDone(w){
  if(G.over)return;G.cleared++;const b=Math.round((20+3*w.n)*DF().gold*(w.big?2:1));G.gold+=b;
+ if(w.n+1===DEBUT.bat&&!G.seen.bat){G.seen.batWarn=1;banner('Bats next wave!',`${ic('bat0',1)} They fly straight along the dashed line, not the road. Build towers near it!`,{red:1,ms:5500})}
  if(w.n===25)banner('Boss soon!',`${ic('skull',1)} Wave 30: <b>${bossName()}.</b> ${bossInfo()}`,{red:1,ms:5000});
  let wells=0;for(const t of G.towers)if(t.k==='gold'){const g=Math.round((20+15*lvl(t,'cash')+(t.leg?50:0))*DF().gold);wells+=g;G.gold+=g;addText(t.x,t.y-.3,'+'+g,'#F0C94A');sparkle(t.x,t.y,'#F0C94A',10)}
  if(wells)sfx('coin');
  G.score+=Math.round(50*w.n*SM());
+ adapt();
  addText(MP.end.x,MP.end.y-1.3,'Wave '+w.n+' clear! +'+b,'#9fe6ff');
  checkUnlocks();
  if(G.cleared>=30&&G.wave>=30){victory();return}
  save();
 }
+// Normal and Hard: monsters learn to resist the tower type that does most of the work
+function adapt(){
+ const tot=Object.values(G.dmgBy).reduce((a,b)=>a+b,0);if(tot<=0)return;
+ for(const k of ORDER){const sh=(G.dmgBy[k]||0)/tot;G.share[k]=(G.share[k]||0)*.4+sh*.6}
+ G.dmgBy={};if(!G.diff||G.cleared<5)return;
+ const free=G.diff===2?.3:.35,cap=G.diff===2?.6:.45;let top=null;
+ for(const k of ORDER){const v=+(Math.max(0,Math.min(1,(G.share[k]-free)/(1-free)))*cap).toFixed(2),old=G.adapt[k]||0;G.adapt[k]=v;if(v>=.15&&old<.15&&(!top||v>G.adapt[top]))top=k}
+ if(top)banner('Monsters adapt!',`${ic('t-'+top,1)} They resist <b>${TW[top].name}</b> by ${Math.round(G.adapt[top]*100)}%. Mix in other towers!`,{red:1,ms:5000})}
 function checkUnlocks(){
  for(const k of ORDER)if(!G.unl.includes(k)&&TW[k].unlock<=G.cleared+1){G.unl.push(k);ui.fresh.add(k);banner('New tower!',`${ic('t-'+k,1)} <b>${TW[k].name}:</b> ${TW[k].desc}`);sfx('unlock')}
  buildBar();
@@ -598,9 +620,11 @@ function hit(e,dmg,src,child){
  if((D.fire||D.k==='stone')&&e.frz>0){m*=2.5;e.frz=0;combo(e,'SHATTER!','#9fe6ff');shards(e.x,e.y)}
  if(D.k==='zap'&&e.poisT>0&&!child){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.6)continue;o.poisD=Math.max(o.poisD,e.poisD);o.poisT=Math.max(o.poisT,3);n++}if(n)combo(e,'SPREAD!','#2fd3a0')}
  if(D.push&&e.burnT>0){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.4)continue;o.burnD=Math.max(o.burnD,e.burnD);o.burnT=Math.max(o.burnT,2.5);n++}combo(e,'FIRESTORM!','#ff8a3c')}
- if(s.crit&&Math.random()<s.crit){m*=3;if(!child){pop(e.x,e.y-.35,'CRIT!','#F0E442');impStar(e.x,e.y,6,'#F0E442');hitStop(.035,.5);}}
+ let crit=false;if(s.crit&&Math.random()<s.crit){crit=true;m*=s.critX||3;if(!child){pop(e.x,e.y-.35,'CRIT!','#F0E442');impStar(e.x,e.y,6,'#F0E442');hitStop(.035,.5);}}
+ const rs=G.adapt[D.k]||0;if(rs)m*=1-rs;
  let a=dmg*m;const ar=e.armor||0;if(ar)a=Math.max(a*.25,a-ar);
- e.hp-=a;if(!(e.fx>G.t)){e.hitT=.07;e.sq=.14;e.fx=G.t+(e.def.boss?.45:.15)}e.kp=m>=3?2:1;if(src.t){const dx=e.x-src.t.x,dy=e.y-src.t.y,L=Math.hypot(dx,dy)||1;e.kx=dx/L;e.ky=dy/L}
+ if(crit&&D.snipe&&src.t&&src.t.leg)a=e.def.boss?a+e.max*.05:Math.max(a,e.hp+1);
+ G.dmgBy[D.k]=(G.dmgBy[D.k]||0)+Math.min(a,Math.max(0,e.hp));e.hp-=a;if(!(e.fx>G.t)){e.hitT=.07;e.sq=.14;e.fx=G.t+(e.def.boss?.45:.15)}e.kp=m>=3?2:1;if(src.t){const dx=e.x-src.t.x,dy=e.y-src.t.y,L=Math.hypot(dx,dy)||1;e.kx=dx/L;e.ky=dy/L}
  if(D.burn){e.burnT=2.5;e.burnD=Math.max(e.burnT>0?e.burnD:0,D.burn*(s.dmgMul||1))}
  if(D.slow){e.slowT=2;e.slowA=s.slow||D.slow;if(e.frz<=0&&!(e.frzCd>0)){e.chillN=(e.chillT>0?e.chillN:0)+1;e.chillT=1.8;if(e.chillN>=(s.chillNeed||3)){e.frz=e.def.boss?.4:(s.frzDur||1.3);e.frzCd=e.frz+1.6;e.chillN=0}}}
  if(D.poison){const pl=src.t&&src.t.leg?2:1;e.poisT=4;e.poisD=Math.min(e.poisD+D.poison*(s.dmgMul||1)*pl,D.poison*3*(s.dmgMul||1)*pl);if(pl>1)e.plague=1}
@@ -613,7 +637,7 @@ function explode(x,y,r,dmg,src,skip){
  const bc=src.D.col||'#D55E00';G.booms.push({x,y,r,life:.5,max:.5,col:bc});sfx('boom');if(r>=.5)debris(x,y,mixHex(bc,'#1d1642',.35),2+Math.round(r*2));
  for(const o of G.enemies){if(o===skip||o.dead)continue;if(src.D.ground&&o.def.fly)continue;if(Math.hypot(o.x-x,o.y-y)<=r+o.def.r*.5)hit(o,dmg,src,true)}
 }
-function dot(e,a){if(e.dead)return;e.hp-=a*(e.curse>0?1.35:1);if(e.hp<=0)kill(e)}
+function dot(e,a,k){if(e.dead)return;a*=(e.curse>0?1.35:1)*(1-(G.adapt[k]||0));G.dmgBy[k]=(G.dmgBy[k]||0)+Math.min(a,Math.max(0,e.hp));e.hp-=a;if(e.hp<=0)kill(e)}
 function kill(e){
  if(e.dead)return;e.dead=true;e.w.alive--;
  const g=Math.round((e.def.gold*(e.goldM||1)+Math.floor(e.w.n/8))*DF().gold);G.gold+=g;if(e.elite||e.gild){addText(e.x,e.y-.5,'+'+g,'#F0C94A');sparkle(e.x,e.y,'#F0C94A',16)}
@@ -627,10 +651,19 @@ function kill(e){
 }
 function shoot(t,s,e){
  const D=TW[t.k];
+ if(D.snipe){snipe(t,s,e);return}
  if(D.instant){chain(t,s,e);sfx('zap');return}
  G.proj.push({x:t.x,y:t.y-.15,e,tx:e.x,ty:e.y,sp:D.proj,dmg:s.dmg,src:{D,s,t},pierce:s.pierce,bounce:s.bounce,hit:new Set(),dir:null,trav:0,k:t.k});
  t.fireT=.12;sfx(t.k);
 }
+// sniper: an instant shot; with Pierce it flies on through monsters in a line
+function snipe(t,s,e){
+ const D=TW[t.k],src={D,s,t};let tg=[e];
+ if(s.pierce){const dx=e.x-t.x,dy=e.y-t.y,L=Math.hypot(dx,dy)||1;
+  tg=tg.concat(G.enemies.filter(o=>o!==e&&targetable(o,D,t)).map(o=>{const px=o.x-t.x,py=o.y-t.y;return{o,al:(px*dx+py*dy)/L,pp:Math.abs(px*dy-py*dx)/L}}).filter(q=>q.al>0&&q.al<s.range+1&&q.pp<.35).sort((a,b)=>a.al-b.al).slice(0,s.pierce).map(q=>q.o))}
+ const far=tg.reduce((a,o)=>dist(o,t)>dist(a,t)?o:a,e);
+ G.bolts.push({a:{x:t.x,y:t.y-.3},b:{x:far.x,y:far.y},life:.2,max:.2,col:D.col,line:1});
+ for(const o of tg){const L=dist(o,t)||1,ox=o.x,oy=o.y;hit(o,s.dmg,src);sparks(ox,oy,(ox-t.x)/L,(oy-t.y)/L,'#ffffff',3)}impStar(e.x,e.y,5,'#ffffff',.06);t.fireT=.15;t.aim=null;sfx('sniper')}
 function chain(t,s,e){
  const D=TW[t.k],src={D,s,t},seen=new Set();let cur=e,from={x:t.x,y:t.y-.2},dmg=s.dmg,left=D.chain+s.bounce+s.pierce;
  while(cur){hit(cur,dmg,src);impStar(cur.x,cur.y,4,'#fff7b0',.07);seen.add(cur);G.bolts.push({a:from,b:{x:cur.x,y:cur.y},life:.16,col:D.col});
@@ -646,6 +679,7 @@ function impact(p,e){
  if(p.bounce>0){const n=nearest(e,2.2,p.hit,D,p.src.t);if(n)G.proj.push({...p,x:e.x,y:e.y,e:n,tx:n.x,ty:n.y,dmg:p.dmg*.75,bounce:p.bounce-1,pierce:0,hit:new Set(p.hit),dir:null,trav:0})}
  if(p.k==='poison'||p.k==='ice'||p.k==='shadow')sparkle(e.x,e.y,D.col,3);
  if(p.k==='fire'&&p.src.t&&p.src.t.leg&&!e.def.fly)lava(e.x,e.y,p.src);
+ if(p.k==='poison'&&p.src.t&&lvl(p.src.t,'cloud'))cloud(e.x,e.y,p.src);
 }
 function stepProj(dt){
  for(const p of G.proj){
@@ -655,7 +689,7 @@ function stepProj(dt){
    const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),st=p.sp*dt;if(d>.001){p.ux=dx/d;p.uy=dy/d}
    if(d<=st+.08){p.x=p.tx;p.y=p.ty;
     if(p.e&&!p.e.dead){impact(p,p.e);if(p.pierce>0)p.dir=[dx/(d||1),dy/(d||1)];else p.done=true}
-    else{if(p.src.s.splash>0)explode(p.x,p.y,p.src.s.splash,p.dmg*.5,p.src,null);p.done=true}
+    else{if(p.src.s.splash>0)explode(p.x,p.y,p.src.s.splash,p.dmg*.5,p.src,null);if(p.k==='poison'&&p.src.t&&lvl(p.src.t,'cloud'))cloud(p.x,p.y,p.src);p.done=true}
    }else{p.x+=dx/d*st;p.y+=dy/d*st}
   }else{
    const st=p.sp*dt;p.x+=p.dir[0]*st;p.y+=p.dir[1]*st;p.trav+=st;
@@ -690,17 +724,17 @@ function step(dt){
    const dps=14*(1+.6*gl)*wm*(t.buf?t.buf.dmg:1)*(ch?2.5:1);let foe=null;
    for(const e of G.enemies){if(e.dead||e.def.fly)continue;const g=m.d-e.d;if(g>=-.05&&g<=(ch?.45:.34)){e.blk=m;if(!foe||e.d>foe.d)foe=e}}
    if(ch){// the Champion smashes everything close to it, bats too
-    const p=posAt(m.d);let n=0;for(const e of G.enemies){if(e.dead)continue;if(e.blk===m||Math.hypot(e.x-p.x,e.y-p.y)<=1){dot(e,dps*dt);n++}}
+    const p=posAt(m.d);let n=0;for(const e of G.enemies){if(e.dead)continue;if(e.blk===m||Math.hypot(e.x-p.x,e.y-p.y)<=1){dot(e,dps*dt,'summon');n++}}
     if(n){m.sw=(m.sw||0)-dt;if(m.sw<=0){m.sw=.5;G.booms.push({x:p.x,y:p.y,r:1,life:.35,max:.35,col:'#ffd96a',ring:1})}}
     for(const e of G.enemies)if(e.blk===m&&!e.dead)m.hp-=e.atk*dt;if(m.hp<=0){m.re=4;burst(p.x,p.y,'#ffd96a',14)}}
-   else if(foe){dot(foe,dps*dt);for(const e of G.enemies)if(e.blk===m&&!e.dead)m.hp-=e.atk*dt;if(m.hp<=0){m.re=8*(1-.2*lvl(t,'quick'));const p=posAt(m.d);burst(p.x,p.y,'#56e39f',8)}}
+   else if(foe){dot(foe,dps*dt,'summon');for(const e of G.enemies)if(e.blk===m&&!e.dead)m.hp-=e.atk*dt;if(m.hp<=0){m.re=8*(1-.2*lvl(t,'quick'));const p=posAt(m.d);burst(p.x,p.y,'#56e39f',8)}}
   });
  }
  // enemies
  for(const e of G.enemies){
   if(e.dead)continue;
-  if(e.burnT>0){e.burnT-=dt;dot(e,e.burnD*dt*(e.def.ghost?1.6:1));if(Math.random()<.15)G.parts.push({x:e.x+(Math.random()-.5)*.3,y:e.y,vx:0,vy:-.6,life:.4,max:.4,col:'#ff8a3c',sz:.06})}
-  if(e.poisT>0){e.poisT-=dt;dot(e,e.poisD*dt);if(Math.random()<.1)G.parts.push({x:e.x+(Math.random()-.5)*.3,y:e.y,vx:0,vy:-.4,life:.5,max:.5,col:'#2fd3a0',sz:.05})}else e.poisD=0;
+  if(e.burnT>0){e.burnT-=dt;dot(e,e.burnD*dt*(e.def.ghost?1.6:1),'fire');if(Math.random()<.15)G.parts.push({x:e.x+(Math.random()-.5)*.3,y:e.y,vx:0,vy:-.6,life:.4,max:.4,col:'#ff8a3c',sz:.06})}
+  if(e.poisT>0){e.poisT-=dt;dot(e,e.poisD*dt,'poison');if(Math.random()<.1)G.parts.push({x:e.x+(Math.random()-.5)*.3,y:e.y,vx:0,vy:-.4,life:.5,max:.5,col:'#2fd3a0',sz:.05})}else e.poisD=0;
   if(e.dead)continue;
   e.curse=Math.max(0,e.curse-dt);e.slowT=Math.max(0,e.slowT-dt);e.frz=Math.max(0,e.frz-dt);if(e.frzCd>0)e.frzCd-=dt;e.stun=Math.max(0,e.stun-dt);e.chillT=Math.max(0,e.chillT-dt);e.hitT=Math.max(0,e.hitT-dt);e.sq=Math.max(0,(e.sq||0)-dt);
   if(e.def.heal){e.hcd-=dt;if(e.hcd<=0){e.hcd=2;G.booms.push({x:e.x,y:e.y,r:1.5,life:.5,max:.5,col:'#7dffa0',ring:1});for(const o of G.enemies){if(o.dead||dist(o,e)>1.5)continue;o.hp=Math.min(o.max,o.hp+o.max*(o.def.boss?.02:.1))}}}
@@ -724,12 +758,16 @@ function step(dt){
   if(D.nova){t.cd-=dt;if(t.cd<=0){const r2=s.range*s.range,tg=G.enemies.filter(e=>targetable(e,D,t)&&(e.x-t.x)**2+(e.y-t.y)**2<=r2);
    if(tg.length){t.cd=1/s.rate;const src={D,s,t};for(const e of tg)hit(e,s.dmg,src);G.booms.push({x:t.x,y:t.y,r:s.range,life:.45,max:.45,col:'#9fe6ff',ring:1,nova:1});t.fireT=.12;sfx('ice')}else t.cd=0}continue}
   if(D.beam){
-   const tg=targets(t,s,s.n);t.beams=tg;const ids=new Set(tg.map(e=>e.id));
-   for(const id in t.ramp)if(!ids.has(+id))delete t.ramp[id];
-   for(const e of tg){const was=t.ramp[e.id]||0;t.ramp[e.id]=was+dt*(e.curse>0?2:1);if(t.leg)t.ramp[e.id]=Math.max(t.ramp[e.id],2.73);if(e.curse>0&&was<.3&&t.ramp[e.id]>=.3)combo(e,'ECLIPSE!','#fff1a0')}
+   // the laser stays on its monster while it can, so its power keeps building
+   const r2=s.range*s.range,keep=t.beams.filter(e=>targetable(e,D,t)&&(e.x-t.x)**2+(e.y-t.y)**2<=r2).slice(0,s.n);
+   const tg=keep.length<s.n?keep.concat(targets(t,s,s.n).filter(e=>!keep.includes(e)).slice(0,s.n-keep.length)):keep;t.beams=tg;const ids=new Set(tg.map(e=>e.id));
+   for(const id in t.ramp)if(!ids.has(+id)){t.carry=Math.max(t.carry||0,t.ramp[id]);delete t.ramp[id]}
+   if(!tg.length)t.carry=Math.max(0,(t.carry||0)-dt);
+   for(const e of tg){const was=t.ramp[e.id]||(t.leg?t.carry||0:0);t.ramp[e.id]=was+dt*(e.curse>0?2:1);if(e.curse>0&&was<.3&&t.ramp[e.id]>=.3)combo(e,'ECLIPSE!','#fff1a0')}
+   if(!t.leg)t.carry=0;
    t.cd-=dt;
    if(tg.length){if(t.cd<=0){t.cd+=1/s.rate;const src={D,s,t};
-    for(const e of tg){const mult=1+Math.min(3,(t.ramp[e.id]||0)*1.1),dm=s.dmg*mult;hit(e,dm,src);
+    for(const e of tg){const mult=1+Math.min(s.focusCap,(t.ramp[e.id]||0)*s.focusRate),dm=s.dmg*mult;hit(e,dm,src);
      if(s.splash>0&&Math.random()<.25)explode(e.x,e.y,s.splash,dm*1.5,src,e);
      if(s.bounce){const seen=new Set([e]);let c=e;for(let i=0;i<s.bounce;i++){c=nearest(c,1.6,seen,D,t);if(!c)break;seen.add(c);hit(c,dm*.6,src,true)}}
      if(s.pierce){const dx=e.x-t.x,dy=e.y-t.y,L=Math.hypot(dx,dy)||1;let n=0;for(const o of G.enemies){if(o===e||!targetable(o,D,t)||n>=s.pierce)continue;const px=o.x-t.x,py=o.y-t.y,along=(px*dx+py*dy)/L;if(along<0||along>s.range)continue;const perp=Math.abs(px*dy-py*dx)/L;if(perp<.3){hit(o,dm*.7,src,true);n++}}}
@@ -737,6 +775,7 @@ function step(dt){
    continue;
   }
   t.cd-=dt;
+  if(D.snipe)t.aim=t.cd<1.2?targets(t,s,1)[0]||null:null;// the laser sight shows who it will hit
   if(t.cd<=0){const tg=targets(t,s,s.n);if(tg.length){tg.forEach(e=>shoot(t,s,e));t.cd=1/s.rate}else t.cd=0}
  }
  stepProj(dt);
@@ -781,7 +820,7 @@ function hexBlast(e){
  if(n)pop(e.x,e.y-.8,'HEX!','#c77dff')}
 // ---------------- legends ----------------
 function legStep(t,dt){
- const k=t.k;if(k==='rune'||k==='summon'||k==='fire'||k==='poison')return;// those work all the time
+ const k=t.k;if(k==='rune'||k==='summon'||k==='fire'||k==='poison'||k==='sniper')return;// those work all the time
  t.lcd=(t.lcd||0)-dt;if(t.lcd>0)return;
  const D=TW[k],s=stats(t),src={D,s,t},inR=r=>G.enemies.filter(e=>targetable(e,D,t)&&dist(e,t)<=r),gold=()=>sparkle(t.x,t.y-.4,'#ffd96a',8);
  if(k==='bolt'){const tg=targets(t,s,6);if(!tg.length){t.lcd=0;return}t.lcd=3;const s2={...s,dmg:s.dmg*3};
@@ -811,11 +850,16 @@ function lava(x,y,src){
  for(const z of G.zones)if(z.k==='lava'&&Math.hypot(z.x-x,z.y-y)<.5){z.life=z.max;return}
  const own=G.zones.filter(z=>z.k==='lava'&&z.t===src.t);if(own.length>=5)own[0].life=0;
  G.zones.push({k:'lava',x,y,r:.6,life:3.5,max:3.5,dps:src.s.dmg*1.2,t:src.t,ph:Math.random()*6})}
+function cloud(x,y,src){const L=lvl(src.t,'cloud');
+ for(const z of G.zones)if(z.k==='cloud'&&Math.hypot(z.x-x,z.y-y)<.45){z.life=z.max;return}
+ const own=G.zones.filter(z=>z.k==='cloud'&&z.t===src.t);if(own.length>=4)own[0].life=0;
+ G.zones.push({k:'cloud',x,y,r:.55+.15*L,life:2.5+.8*L,max:2.5+.8*L,dps:TW.poison.poison*(src.s.dmgMul||1)*(.6+.3*L),t:src.t,ph:Math.random()*6})}
 function plague(e){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.7)continue;o.poisD=Math.max(o.poisD,e.poisD);o.poisT=Math.max(o.poisT,4);o.plague=1;n++}
  G.booms.push({x:e.x,y:e.y,r:1.7,life:.45,max:.45,col:'#2fd3a0',ring:1});if(n)combo(e,'PLAGUE!','#2fd3a0')}
 function stepZones(dt){
  for(const z of G.zones){z.life-=dt;
-  if(z.k==='lava'){for(const e of G.enemies){if(e.dead||e.def.fly||Math.hypot(e.x-z.x,e.y-z.y)>z.r)continue;e.burnD=Math.max(e.burnT>0?e.burnD:0,z.dps);e.burnT=Math.max(e.burnT,.6)}}
+  if(z.k==='cloud'){for(const e of G.enemies){if(e.dead||Math.hypot(e.x-z.x,e.y-z.y)>z.r+.1)continue;e.poisD=Math.max(e.poisT>0?e.poisD:0,z.dps);e.poisT=Math.max(e.poisT,1.2);if(z.t.leg)e.plague=1}}
+  else if(z.k==='lava'){for(const e of G.enemies){if(e.dead||e.def.fly||Math.hypot(e.x-z.x,e.y-z.y)>z.r)continue;e.burnD=Math.max(e.burnT>0?e.burnD:0,z.dps);e.burnT=Math.max(e.burnT,.6)}}
   else if(z.k==='tornado'){z.d-=z.sp*dt;if(z.d<=z.end)z.life=0;const p=posAt(Math.max(0,z.d));z.x=p.x;z.y=p.y;
    for(const e of G.enemies){if(e.dead||e.def.fly||z.hit.has(e)||Math.abs(e.d-z.d)>.45)continue;z.hit.add(e);hit(e,z.dmg,z.src,true)}
    if(Math.random()<.5)G.parts.push({x:z.x+(Math.random()-.5)*.5,y:z.y,vx:(Math.random()-.5)*1.5,vy:-1,life:.4,max:.4,col:'#cffff4',sz:.05})}}
@@ -871,6 +915,9 @@ const ART={
  wind0:['tttttttttt','.TTTTTTTT.','..ttwttttt','..TTTTTT..','...tttwt..','...TTTT...','....ttt...','....tT....','.....t....'],
  wind1:['tttttttttt','.TTTTTTTT.','tttttwtt..','..TTTTTT..','..twttt...','...TTTT...','...ttt....','....Tt....','....t.....'],
  rune0:['...uuuu...','.uuUUUUuu.','uUUUwwUUUu','uUUwUUwUUu','uUwUUUUwUu','uUwwwwwwUu','.uuUUUUuu.','...uuuu...'],
+ sniper0:['.........w','........gG','.......gG.','..DDDDgG..','.DGggGGD..','DGgrrgGGD.','DGrwprGGD.','DGgrrgGGD.','.DGggGGD..','..DDDDD...'],
+ sniper1:['.........r','........gG','.......gG.','..DDDDgG..','.DGggGGD..','DGgrrgGGD.','DGrpwrGGD.','DGgrrgGGD.','.DGggGGD..','..DDDDD...'],
+ cloud:['...NNN....','..NnnnN...','.NnnnnnNN.','NnnwnnNnnN','NnnnnnnnnN','.NNNNNNNN.'],
  summon0:['....V....n','...VVV..nNn','...VVV...k.','..VVVVV..k.','.VVVVVVV.k.','...sss...k.','...sxs...k.','..VVVVVV.k.','.VVVVVVVVk.'],
  // ---- monsters ----
  blob0:['...vvvv...','..vVVVVv..','.vVVVVVVV.','.VyyVVyyV.','.VyxVVyxV.','.VVVVVVVV.','VVVVVVVVVV','.VVV.VVVV.'],
@@ -1008,7 +1055,7 @@ function iconURL(c,sc=6){return hdOf(c,sc).toDataURL()}
 const icW=c=>(c.width+2*Math.max(1,Math.round(6*.3))/6).toFixed(2),icH=c=>(c.height+2*Math.max(1,Math.round(6*.3))/6).toFixed(2);
 (function(){
  let css='';const add=(n,c)=>{css+=`.i-${n}{--im:url(${iconURL(c)});--iw:${icW(c)};--ih:${icH(c)}}`};
- for(const n of ['heart','coin','star','starOff','pause','play','ffwd','freeze','resume','trophy','book','sndOn','sndOff','restart','home','back','check','easy','normal','hard','sparkle','crown','broken','skull','lock','target','close','range','multi','dmg','boom','bounce','pierce','crit','bag','shield','more','wave','eye','shard','crystal','blob0','imp0','brute0','ghost0','bat0','split0','heal0','inv0','boss0'])add(n,SPR[n]);
+ for(const n of ['cloud','heart','coin','star','starOff','pause','play','ffwd','freeze','resume','trophy','book','sndOn','sndOff','restart','home','back','check','easy','normal','hard','sparkle','crown','broken','skull','lock','target','close','range','multi','dmg','boom','bounce','pierce','crit','bag','shield','more','wave','eye','shard','crystal','blob0','imp0','brute0','ghost0','bat0','split0','heal0','inv0','boss0'])add(n,SPR[n]);
  for(const k of ORDER)add('t-'+k,TWS[k][0]);
  css+=`.tb{--lockim:url(${iconURL(SPR.lock)})}`;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -1215,7 +1262,7 @@ function draw(){
  // motes
  c.fillStyle=MP.M.edge;for(let i=0;i<12;i++){const a=t*.15+i*1.7,x=(i*1.37+Math.sin(a)*.8+COLS)%COLS,y=(i*2.91-t*.25*(1+i%3*.3)+ROWS*8)%ROWS;const [sx,sy]=S(x,y);c.globalAlpha=.3+.3*Math.sin(t*3+i);c.fillRect(sx,sy,1,1)}c.globalAlpha=1;
  {const pp=posAt(.6),[px,py]=S(pp.x,pp.y);drawPortal(c,px,py,t)}
- if(G.seen.bat||G.enemies.some(e=>e.def.fly)){const [ax,ay]=S(MP.start.x,MP.start.y),[bx,by]=S(MP.end.x,MP.end.y);c.globalAlpha=.5;pline(c,ax,ay,bx,by,'#CC79A7',1,8,Math.floor(-t*12));c.globalAlpha=1}
+ if(G.seen.bat||G.seen.batWarn||G.enemies.some(e=>e.def.fly)){const [ax,ay]=S(MP.start.x,MP.start.y),[bx,by]=S(MP.end.x,MP.end.y);c.globalAlpha=.5;pline(c,ax,ay,bx,by,'#CC79A7',1,8,Math.floor(-t*12));c.globalAlpha=1}
  // ranges
  if(ui.sel&&G.towers.includes(ui.sel)){const s=stats(ui.sel);rangeCircle(c,ui.sel.x,ui.sel.y,s.range,TW[ui.sel.k].col,t)}
  if(ui.preview){const k=ui.buildSel,p=ui.preview,[x,y]=S(p.c,p.r);rangeCircle(c,p.c+.5,p.r+.5,TW[k].range,TW[k].col,t);c.globalAlpha=.5+.25*Math.sin(t*6);drawTower(c,k,x,y,t,0,true);c.globalAlpha=1;
@@ -1225,6 +1272,8 @@ function draw(){
  // lava pools on the road
  for(const z of G.zones)if(z.k==='lava'){const [sx,sy]=S(z.x,z.y),a=Math.min(1,z.life/.6),R=Math.round(z.r*TS);c.globalAlpha=.7*a;pdisc(c,sx-.5,sy-.5,R,'#5a1500');c.globalAlpha=.85*a;pdisc(c,sx-.5,sy-.5,R-2,'#d55e00');c.fillStyle='#ffb347';
   for(let i=0;i<4;i++){const q=z.ph+i*1.6+t*.8;c.fillRect(Math.round(sx+Math.cos(q)*R*.5),Math.round(sy+Math.sin(q*1.3)*R*.4),1,1)}c.globalAlpha=1;glow(c,sx,sy,10,'#ff8a3c',.3*a)}
+ for(const z of G.zones)if(z.k==='cloud'){const [sx,sy]=S(z.x,z.y),a=Math.min(1,z.life/.6,(z.max-z.life)/.25),R=z.r*TS;
+  for(let i=0;i<5;i++){const q=z.ph+i*1.26+t*.6,rr=R*(.35+.12*(i%2));c.globalAlpha=.28*a;pdisc(c,Math.round(sx+Math.cos(q)*R*.45)-.5,Math.round(sy+Math.sin(q)*R*.35)-.5,rr,i%2?'#2fd3a0':'#7dffa0')}c.globalAlpha=1;glow(c,sx,sy,9,'#2fd3a0',.25*a)}
  // towers (lower ones drawn last so tall tops overlap correctly)
  for(const tw of G.towers.slice().sort((a,b)=>S(a.c,a.r)[1]-S(b.c,b.r)[1])){const [x,y]=S(tw.c,tw.r);drawTower(c,tw.k,x,y-(tw.fireT>0?1:0),t,totalLvl(tw),tw===ui.sel,tw.id*.7,tw.leg);
   if(tw.hex>0){const k=Math.min(1,tw.hex*3),hx=x+8,hy=y+4;c.globalAlpha=.5*k;pdisc(c,hx-.5,hy-.5,8,'#1a0533');c.globalAlpha=k;pring(c,hx-.5,hy-.5,8,'#b04dff',.4,t*4,1.2);
@@ -1240,14 +1289,17 @@ function draw(){
  // tornadoes
  for(const z of G.zones)if(z.k==='tornado'){const [sx,sy]=S(z.x,z.y),a=Math.max(0,Math.min(1,(z.max-z.life)/.2,(z.d-z.end)/.6));glow(c,sx,sy-3,10,'#9ff0e0',.45*a);
   for(let i=0;i<5;i++){const w=2+i*1.4,yy=sy+3-i*2.6,q=t*14+i;c.globalAlpha=a*.9;pline(c,Math.round(sx-w+Math.sin(q)*1.5),yy,Math.round(sx+w+Math.sin(q)*1.5),yy,i%2?'#ffffff':'#9ff0e0',1.2)}c.globalAlpha=1}
+ // sniper laser sights
+ for(const tw of G.towers)if(tw.aim&&!tw.aim.dead&&!(tw.hex>0)){const [ax,ay]=S(tw.x,tw.y-.3),[bx,by]=S(tw.aim.x,tw.aim.y),k=1-Math.max(0,tw.cd)/1.2;c.globalAlpha=.25+.4*k;pline(c,ax,ay,bx,by,'#ff5f7a',1,3,Math.floor(t*12));pring(c,bx,by,3+Math.round(3*(1-k)),'#ff5f7a');c.globalAlpha=1}
  // sun beams
- for(const tw of G.towers)if(TW[tw.k].beam)for(const e of tw.beams){if(e.dead)continue;const [ax,ay]=S(tw.x,tw.y-.25),[bx,by]=S(e.x,e.y),k=Math.min(1,(tw.ramp[e.id]||0)/2.7);
+ for(const tw of G.towers)if(TW[tw.k].beam)for(const e of tw.beams){if(e.dead)continue;const [ax,ay]=S(tw.x,tw.y-.25),[bx,by]=S(e.x,e.y),k=Math.min(1,(tw.ramp[e.id]||0)*stats(tw).focusRate/stats(tw).focusCap);
   c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.45+.4*k;pline(c,ax,ay,bx,by,'#ffd94a',k>.5?3:2);c.globalAlpha=1;pline(c,ax,ay,bx,by,'#fffbe0',1);c.restore();glow(c,bx,by,5+Math.round(4*k),'#fff1a0',.8)}
  // shots
  for(const p of G.proj){const [sx,sy]=S(p.x,p.y);if(p.leg)glow(c,sx,sy,7,'#ffd96a',.5);glow(c,sx,sy,p.k==='fire'?7:4,p.k==='stone'?'#ffb347':TW[p.k].col,.7);spr(c,p.k==='wind'?'pwind'+(Math.floor(t*12)%2):PSP[p.k]||'pbolt',sx,sy)}
  // lightning
  c.save();c.globalCompositeOperation='lighter';
- for(const b of G.bolts){const [ax,ay]=S(b.a.x,b.a.y),[bx,by]=S(b.b.x,b.b.y),n=5,R=rng((b.a.x*99+b.life*60)|0),pts=[[ax,ay]];
+ for(const b of G.bolts){if(b.line){const [ax,ay]=S(b.a.x,b.a.y),[bx,by]=S(b.b.x,b.b.y),f=Math.max(0,b.life/b.max);c.globalAlpha=.55*f;pline(c,ax,ay,bx,by,b.col,3);c.globalAlpha=f;pline(c,ax,ay,bx,by,'#ffffff',1);c.globalAlpha=1;continue}
+  const [ax,ay]=S(b.a.x,b.a.y),[bx,by]=S(b.b.x,b.b.y),n=5,R=rng((b.a.x*99+b.life*60)|0),pts=[[ax,ay]];
   for(let i=1;i<n;i++){const f=i/n;pts.push([ax+(bx-ax)*f+(R()-.5)*7,ay+(by-ay)*f+(R()-.5)*7])}pts.push([bx,by]);
   for(let i=0;i<n;i++){c.globalAlpha=.55;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],b.col,3);c.globalAlpha=1;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'#ffffff',1)}}
  c.restore();
@@ -1325,6 +1377,7 @@ function refreshUp(){
  else if(D.nova)info=`${ic('dmg',1)}${nf(s.dmg)} ${ic('ffwd',1)}${s.rate.toFixed(1)}/s · slow ${Math.round(s.slow*100)}%`;
  else if(D.summon)info=`${t.leg?'Champion'+(lvl(t,'more')?' + '+lvl(t,'more')+' guardian'+(lvl(t,'more')>1?'s':''):''):(1+lvl(t,'more'))+' guardian'+(lvl(t,'more')?'s':'')} · strength ${1+lvl(t,'guard')}`;
  else info=`${ic('dmg',1)}${nf(s.dmg)}${s.n>1?' ×'+s.n:''} ${ic('ffwd',1)}${s.rate.toFixed(1)}/s ${ic('range',1)}${s.range.toFixed(1)}`;
+ if(G.adapt[t.k]>0)info+=` <span class="rs">${ic('shield',1)}-${Math.round(G.adapt[t.k]*100)}%</span>`;
  const ui0=$('#uInfo');if(ui0.dataset.h!==info){ui0.dataset.h=info;ui0.innerHTML=info}
  const showT=!(D.eco||D.aura||D.summon),uT=$('#uT');uT.style.display=showT?'':'none';if(uT.dataset.m!==String(t.mode)){uT.dataset.m=t.mode;uT.innerHTML=ic('target')+TARG[t.mode]}
  if(!$('#uSell').dataset.sure)$('#uSell').textContent='Sell +'+Math.floor(t.spent*.7);
