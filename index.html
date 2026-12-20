@@ -82,6 +82,13 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 #ug{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .ub{padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .ub .pc{display:flex;align-items:center;gap:5px}
+.ub{position:relative}
+.ub.path{--btn:#3b2360;--hi:#8a5ac8;--lo:#1d0f33}
+.ub.path::before{content:"PATH";position:absolute;top:4px;left:5px;font-family:var(--px);font-size:6px;color:#ffd96a;letter-spacing:0}
+.ub.chosen{--ol:#ffd96a}
+.ub.lockd{opacity:.4}
+.ub.lockd .c{color:var(--dim)}
+@media (orientation:portrait){#tip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 .ub .n{font-size:10px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ub .p{display:flex;gap:3px;height:5px}
 .ub .p i{width:5px;height:5px;background:#342a6b;box-shadow:0 0 0 1px var(--ol)}
@@ -187,7 +194,10 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <h2><i class="ic i-book"></i>How to Play</h2>
   <ul>
    <li>Tap a tower at the bottom, tap a spot on the map, then <b>tap the same spot again</b> to build.</li>
-   <li>Tap a tower on the map to <b>upgrade</b> it. You can buy every upgrade!</li>
+   <li>Tap a tower on the map to <b>upgrade</b> it. Each tower can pick <b>one path</b>, like <b>Exploding</b> (hits an area) <b>or</b> <b>Pierce</b> (shots go through a line). Picking one locks the other, but path upgrades also add extra damage.</li>
+   <li>Some towers shoot far (<i class="ic i-t-shadow x1"></i> <i class="ic i-t-sun x1"></i> <i class="ic i-t-bolt x1"></i>), others hit everything close to them (<i class="ic i-t-ice x1"></i> Frost Nova, <i class="ic i-t-stone x1"></i> Stone Golem).</li>
+   <li><i class="ic i-t-rune x1"></i> A Rune Circle with <b>True Sight</b> lets towers near it see invisible monsters.</li>
+   <li>Waves 10, 15, 20 and 25 are <b>big waves</b> with an <b>elite</b> <i class="ic i-crown x1"></i>. Elites have a special power (super armor, super fast, invisible, spawner or extra tough) and drop lots of gold. The boss gets a random power in some games too!</li>
    <li>Press <i class="ic i-play x1"></i> to send the next wave. Sending it while monsters are still out gives <b>bonus gold</b>.</li>
    <li>Don't let monsters reach the Crystal Spire. You have 20 lives and one second chance.</li>
    <li>New towers unlock every 2 waves.</li>
@@ -247,18 +257,18 @@ const MAPS=[
 const DIFFS=[{name:'Easy',hp:.6,gold:1.15,sc:.6},{name:'Normal',hp:1,gold:1,sc:1},{name:'Hard',hp:1.35,gold:.9,sc:1.6}];
 
 const TW={
- bolt:{name:'Magic Bolt',cost:50,unlock:1,col:'#CC79A7',range:2.6,rate:1.6,dmg:9,proj:9,magic:1,desc:'Fast magic zaps at one monster.'},
+ bolt:{name:'Magic Bolt',cost:50,unlock:1,col:'#CC79A7',range:2.8,rate:1.6,dmg:9,proj:9,magic:1,desc:'Fast magic zaps at one monster.'},
  zap:{name:'Lightning',cost:80,unlock:1,col:'#F0E442',range:2.4,rate:.8,dmg:13,chain:2,instant:1,magic:1,desc:'Zaps jump from monster to monster.'},
  fire:{name:'Fire',cost:100,unlock:3,col:'#D55E00',range:2.3,rate:.6,dmg:16,proj:6,splash:.9,burn:6,fire:1,desc:'Fireballs explode and set monsters on fire. Shatters frozen monsters!'},
- ice:{name:'Ice',cost:90,unlock:5,col:'#56B4E9',range:2.4,rate:1,dmg:5,proj:8,slow:.4,magic:1,desc:'Slows monsters. 3 quick hits FREEZE them!'},
+ ice:{name:'Frost Nova',cost:90,unlock:5,col:'#56B4E9',range:1.6,rate:.7,dmg:4,nova:1,slow:.45,magic:1,desc:'Frost blasts all around it slow monsters. 3 blasts FREEZE them!'},
  gold:{name:'Gold Well',cost:110,unlock:7,col:'#E69F00',range:1.8,eco:1,desc:'Doesn’t attack. Gives you extra gold after every wave.'},
  poison:{name:'Poison Vine',cost:110,unlock:9,col:'#009E73',range:2.5,rate:.9,dmg:4,proj:7,poison:7,desc:'Poison keeps hurting monsters. Lightning spreads it!'},
- stone:{name:'Stone Golem',cost:140,unlock:11,col:'#c9a27a',range:2,rate:.4,dmg:48,proj:5,stun:.6,ground:1,desc:'Huge punches that stun. Can’t hit flying bats.'},
- shadow:{name:'Shadow Curse',cost:120,unlock:13,col:'#8f7dff',range:2.8,rate:.9,dmg:7,proj:8,curse:1,magic:1,desc:'Cursed monsters take extra damage. Finds invisible monsters!'},
- sun:{name:'Sun Beam',cost:170,unlock:15,col:'#fff1a0',range:2.7,rate:5,dmg:2.6,beam:1,magic:1,desc:'A laser that gets stronger the longer it hits.'},
+ stone:{name:'Stone Golem',cost:140,unlock:11,col:'#c9a27a',range:1.7,rate:.4,dmg:48,proj:5,stun:.6,ground:1,desc:'Huge punches that stun. Can’t hit flying bats.'},
+ shadow:{name:'Shadow Curse',cost:120,unlock:13,col:'#8f7dff',range:3,rate:.9,dmg:7,proj:8,curse:1,magic:1,desc:'Cursed monsters take extra damage. Sees invisible monsters!'},
+ sun:{name:'Sun Beam',cost:170,unlock:15,col:'#fff1a0',range:3,rate:5,dmg:2.6,beam:1,magic:1,desc:'A laser that gets stronger the longer it hits.'},
  wind:{name:'Wind',cost:130,unlock:17,col:'#9ff0e0',range:2.5,rate:.5,dmg:6,proj:7,push:1.2,pierce:3,desc:'Blows monsters back down the road.'},
- rune:{name:'Rune Circle',cost:150,unlock:19,col:'#ff9ad5',range:1.6,aura:1,desc:'Nearby towers shoot faster and hit harder.'},
- summon:{name:'Summoner',cost:160,unlock:21,col:'#56e39f',range:2,summon:1,desc:'Calls magic guardians that block the road.'},
+ rune:{name:'Rune Circle',cost:150,unlock:19,col:'#ff9ad5',range:1.6,aura:1,desc:'Boosts nearby towers. Pick Power, or True Sight to see invisible monsters.'},
+ summon:{name:'Summoner',cost:160,unlock:21,col:'#56e39f',range:2,summon:1,desc:'Calls guardians that block the road near it.'},
 };
 const ORDER=Object.keys(TW);
 for(const k of ORDER)TW[k].k=k;
@@ -270,18 +280,38 @@ const UPG={
  dmg:{n:'Damage',e:'dmg',d:'Every hit hurts more.'},
  boom:{n:'Exploding',e:'boom',d:'Hits blow up and hurt monsters nearby.'},
  bounce:{n:'Bouncing',e:'bounce',d:'Shots bounce to another monster.'},
- pierce:{n:'Pierce',e:'pierce',d:'Shots fly through more monsters.'},
+ pierce:{n:'Pierce',e:'pierce',d:'Shots fly through monsters in a line.'},
  crit:{n:'Critical',e:'crit',d:'+10% chance of TRIPLE damage.'},
  cash:{n:'More gold',e:'bag',d:'+15 gold after every wave.',max:5},
  lucky:{n:'Lucky coins',e:'coin',d:'Monsters beaten nearby drop +1 gold.'},
  boost:{n:'Speed boost',e:'ffwd',d:'Nearby towers shoot even faster.'},
- power:{n:'Power boost',e:'dmg',d:'Nearby towers hit even harder.'},
+ power:{n:'Power',e:'dmg',d:'Nearby towers shoot faster and hit harder.'},
+ sight:{n:'True Sight',e:'eye',d:'Nearby towers see invisible monsters. Next levels: they shoot farther.'},
+ deep:{n:'Deep Freeze',e:'freeze',d:'Monsters freeze after 2 blasts and stay frozen longer.'},
+ frost:{n:'Frostbite',e:'shard',d:'Blasts hit harder and slow monsters more.'},
  guard:{n:'Strength',e:'shield',d:'Guardians are tougher and hit harder.'},
  more:{n:'More guardians',e:'more',d:'One more guardian.'},
  quick:{n:'Quick return',e:'restart',d:'Guardians come back faster.'},
 };
-const ATK=['range','speed','multi','dmg','boom','bounce','pierce','crit'];
-const upsFor=k=>k==='gold'?['cash','lucky','range']:k==='rune'?['range','boost','power']:k==='summon'?['range','guard','more','quick']:ATK;
+// each tower: core upgrades anyone can buy, plus two paths. Buying one path locks the other.
+const UPS={
+ bolt:{core:['dmg','speed','range','crit'],path:['multi','pierce']},
+ zap:{core:['dmg','speed','range'],path:['bounce','boom']},
+ fire:{core:['dmg','speed','crit'],path:['boom','pierce']},
+ ice:{core:['dmg','speed'],path:['deep','frost']},
+ poison:{core:['dmg','speed','range'],path:['bounce','boom']},
+ stone:{core:['dmg','speed','crit'],path:['boom','pierce']},
+ shadow:{core:['dmg','speed','range'],path:['multi','bounce']},
+ sun:{core:['dmg','speed','range'],path:['multi','pierce']},
+ wind:{core:['dmg','speed'],path:['pierce','multi']},
+ gold:{core:['cash','lucky','range'],path:[]},
+ rune:{core:['range'],path:['power','sight']},
+ summon:{core:['range','quick'],path:['guard','more']},
+};
+const upsFor=k=>UPS[k].core.concat(UPS[k].path);
+const isPath=(k,u)=>UPS[k].path.includes(u);
+function pathOf(t){let b=null;for(const u of UPS[t.k].path)if(lvl(t,u)>0&&(!b||lvl(t,u)>lvl(t,b)))b=u;return b}
+function canUp(t,u){if(lvl(t,u)>=upMax(u))return false;if(isPath(t.k,u)){const ch=pathOf(t);if(ch&&ch!==u)return false}return true}
 const upMax=u=>UPG[u].max||3;
 const upCost=(t,u)=>Math.round(TW[t.k].cost*[.5,.9,1.4,2,2.6][t.up[u]||0]/5)*5;
 
@@ -297,6 +327,23 @@ const EN={
  inv:{name:'Invisible',hp:40,spd:1.2,gold:6,lives:1,r:.26,col:'#bfaeff',inv:1,atk:6,info:'Flickers in and out. Shadow Curse towers can always see it!'},
  boss:{name:'Shadow Titan',hp:2400,spd:.33,gold:250,lives:10,r:.6,col:'#ff3d6e',armor:5,boss:1,atk:120,info:'The final boss on wave 30!'},
 };
+const TRAITS={
+ armored:{n:'Super Armor',boss:'Iron Titan',info:'Super armor! Only big hits get through.',col:'#c8d0e0'},
+ swift:{n:'Super Fast',boss:'Storm Titan',info:'Super fast! Slow it down with Frost Nova or Freeze.',col:'#ffd94a'},
+ phantom:{n:'Invisible',boss:'Phantom Titan',info:'Turns invisible! Shadow Curse and True Sight can see it.',col:'#bfaeff'},
+ brood:{n:'Spawner',boss:'Hive Titan',info:'Keeps making more monsters!',col:'#2fd3a0'},
+ tough:{n:'Extra Tough',boss:'Giant Titan',info:'Tons of extra health!',col:'#ff8fa3'},
+};
+const TRAITK=Object.keys(TRAITS);
+function applyTrait(e,tr,boss){e.trait=tr;
+ if(tr==='armored'){e.armor+=boss?7:5;if(boss)e.hp*=.85}
+ if(tr==='swift'){e.spd*=boss?1.5:1.6;if(boss)e.hp*=.75}
+ if(tr==='phantom'){e.inv=true;if(boss)e.hp*=.85}
+ if(tr==='brood'){e.brood=boss?3.5:4;e.broodN=boss?3:2;if(boss)e.hp*=.75}
+ if(tr==='tough'){e.hp*=boss?1.25:1.6;if(boss)e.spd*=.85}
+ e.max=e.hp}
+const bossName=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].boss:EN.boss.name;
+const bossInfo=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].info:'The final boss. Huge and armored!';
 const DEBUT={blob:1,imp:3,bat:5,brute:7,ghost:9,split:11,inv:15,heal:17};
 const UNIT={blob:1,imp:.7,bat:1.2,brute:3.5,ghost:1.3,split:2,heal:2.5,inv:2};
 const GAP={blob:.8,imp:.45,bat:.5,brute:1.6,ghost:.9,split:1.2,heal:1.5,inv:1};
@@ -368,11 +415,11 @@ function newGame(mapI,diff){
  MP=buildMap(mapI);
  G={map:mapI,diff,gold:150,lives:20,wave:0,cleared:0,retry:false,score:0,speed:1,over:false,t:0,
   towers:[],enemies:[],waves:[],proj:[],parts:[],texts:[],bolts:[],booms:[],meteors:[],
-  cd:{met:0,frz:0},unl:['bolt','zap'],seen:{},banT:0,flash:0};
+  cd:{met:0,frz:0},unl:['bolt','zap'],seen:{},banT:0,flash:0,seed:1+(Math.random()*1e6|0),bossTrait:Math.random()<.35?'classic':TRAITK[Math.random()*TRAITK.length|0]};
  ui.buildSel=null;ui.preview=null;ui.sel=null;ui.spell=null;fxReset();
  resize();buildBar();refreshPanel();reservePanel(true);resize();
 }
-function snapshot(){return{v:1,map:G.map,diff:G.diff,gold:G.gold,lives:G.lives,wave:G.wave,cleared:G.cleared,retry:G.retry,score:G.score,unl:G.unl,seen:G.seen,
+function snapshot(){return{v:1,map:G.map,diff:G.diff,gold:G.gold,lives:G.lives,wave:G.wave,cleared:G.cleared,retry:G.retry,score:G.score,unl:G.unl,seen:G.seen,seed:G.seed,bossTrait:G.bossTrait,
  towers:G.towers.map(t=>({k:t.k,c:t.c,r:t.r,up:t.up,mode:t.mode,spent:t.spent}))}}
 function save(){if(G&&!G.over&&fieldClear())ls.set('sg.save',snapshot())}
 // portrait: give the panel the height of its tallest view (the upgrade view), so the board
@@ -386,7 +433,7 @@ function reservePanel(force){const P=$('#panel');if(!G)return;
  const fake=mkTower('bolt',-9,-9);ui.sel=fake;refreshUp();show(true);const b=P.offsetHeight;
  ui.sel=sel;P.style.minHeight=Math.max(a,b)+'px';refreshPanel()}
 function loadGame(s){
- newGame(s.map,s.diff);Object.assign(G,{gold:s.gold,lives:s.lives,wave:s.wave,cleared:s.cleared,retry:s.retry,score:s.score,unl:s.unl,seen:s.seen||{}});
+ newGame(s.map,s.diff);Object.assign(G,{gold:s.gold,lives:s.lives,wave:s.wave,cleared:s.cleared,retry:s.retry,score:s.score,unl:s.unl,seen:s.seen||{}});if(s.seed)G.seed=s.seed;if(s.bossTrait)G.bossTrait=s.bossTrait;
  for(const o of s.towers){const t=mkTower(o.k,o.c,o.r);t.up=o.up||{};t.mode=o.mode||0;t.spent=o.spent||TW[o.k].cost;G.towers.push(t);if(t.k==='summon')anchor(t)}
  buildBar();refreshPanel();
 }
@@ -398,52 +445,62 @@ const lvl=(t,u)=>t.up[u]||0;
 const totalLvl=t=>Object.values(t.up).reduce((a,b)=>a+b,0);
 function stats(t){
  const D=TW[t.k],b=t.buf||{rate:1,dmg:1,range:1};
- const dm=(1+.35*lvl(t,'dmg'))*b.dmg;
+ const pth=pathOf(t),dm=(1+.35*lvl(t,'dmg'))*(1+.5*lvl(t,'frost'))*(1+(pth?.1*lvl(t,pth):0))*b.dmg;
  return{range:D.range*(1+.15*lvl(t,'range'))*(D.aura||D.eco?1:b.range),rate:(D.rate||0)*(1+.25*lvl(t,'speed'))*b.rate,dmg:(D.dmg||0)*dm,dmgMul:dm,
-  n:1+lvl(t,'multi'),splash:(D.splash||0)+(lvl(t,'boom')?.35+.25*lvl(t,'boom'):0),bounce:lvl(t,'bounce'),pierce:(D.pierce||0)+lvl(t,'pierce'),crit:.1*lvl(t,'crit')};
+  n:1+lvl(t,'multi'),splash:(D.splash||0)+(lvl(t,'boom')?.35+.25*lvl(t,'boom'):0),bounce:lvl(t,'bounce'),pierce:(D.pierce||0)+lvl(t,'pierce'),crit:.1*lvl(t,'crit'),
+  slow:Math.min(.8,(D.slow||0)+.08*lvl(t,'frost')),frzDur:1.3+.4*lvl(t,'deep'),chillNeed:lvl(t,'deep')?2:3};
 }
 const canBuild=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS&&!MP.path.has(c+','+r)&&!MP.deco.has(c+','+r)&&!G.towers.some(t=>t.c===c&&t.r===r);
 function build(k,c,r){
  const D=TW[k];if(!G.unl.includes(k)||G.gold<D.cost||!canBuild(c,r))return false;
- G.gold-=D.cost;const t=mkTower(k,c,r);G.towers.push(t);if(k==='summon')anchor(t);
+ G.gold-=D.cost;const t=mkTower(k,c,r);G.towers.push(t);if(k==='summon'){anchor(t);if(t.ad==null)addText(t.x,t.y-.4,'No road close by!','#ff8fa3')}
  sparkle(t.x,t.y,D.col,16);sfx('build');save();return t;
 }
 function upgrade(t,u){
- if(!upsFor(t.k).includes(u)||lvl(t,u)>=upMax(u))return false;const c=upCost(t,u);if(G.gold<c){sfx('no');return false}
+ if(!upsFor(t.k).includes(u)||!canUp(t,u))return false;const c=upCost(t,u);if(G.gold<c){sfx('no');return false}
  G.gold-=c;t.spent+=c;t.up[u]=lvl(t,u)+1;if(t.k==='summon'&&u==='range')anchor(t);
  sparkle(t.x,t.y,TW[t.k].col,12);sfx('up');save();return true;
 }
 function sell(t){const v=Math.floor(t.spent*.7);G.gold+=v;G.towers=G.towers.filter(x=>x!==t);sparkle(t.x,t.y,'#F0C94A',14);addText(t.x,t.y,'+'+v,'#F0C94A');sfx('sell');save();return v}
-function anchor(t){const r=stats(t).range;let best=null,bd=1e9;for(const s of MP.samples){const d=Math.hypot(s.x-t.x,s.y-t.y);if(d<=r&&d<bd+.001){if(best===null||s.d>best){best=s.d}}}
- // furthest-along point in range so guardians meet monsters early
+function anchor(t){const r=stats(t).range;let best=null,bd=1e9;
+ // rally point: the spot on the road closest to the tower (ties: the one further along)
+ for(const s of MP.samples){const d=Math.hypot(s.x-t.x,s.y-t.y);if(d>r)continue;if(d<bd-.05||(d<=bd+.05&&s.d>best)){if(d<bd)bd=d;best=s.d}}
  t.ad=best}
+const GOFF=[0,-.45,.45,-.9];
 
 // ---------------- waves ----------------
 function makeWave(n){
- const R=rng(n*7919+G.map*31+5),q=[];let t=0,debut=null;
+ const R=rng(n*7919+G.map*31+5+(G.seed||0)),q=[];let t=0,debut=null;const big=n%5===0&&n>=10&&n<30;
  const sp=n>20?.8:1;
  const group=(type,units)=>{const c=Math.max(1,Math.round(units/UNIT[type]));for(let i=0;i<c;i++){q.push({type,at:t});t+=GAP[type]*sp}t+=1.3};
  if(n===30){group('blob',10);group('imp',8);q.push({type:'boss',at:t});t+=3;group('brute',10);group('heal',5);group('bat',8);return{q,debut:'boss'}}
- const B=8+n*1.6,avail=Object.keys(DEBUT).filter(k=>DEBUT[k]<=n);
+ const B=(8+n*1.6)*(big?1.5:1),avail=Object.keys(DEBUT).filter(k=>DEBUT[k]<=n);
+ // elites: a stronger monster with a special power. Always one on big waves, sometimes on others
+ const elite=()=>{const ty=avail.filter(k=>k!=='imp')[R()*(avail.length-1)|0]||'blob';q.push({type:ty,at:t,elite:TRAITK[R()*TRAITK.length|0]});t+=1.5};
  for(const k in DEBUT)if(DEBUT[k]===n&&n>1)debut=k;
- if(debut){group('blob',B*.45);group(debut,B*.55);return{q,debut}}
- const k=n<6?2:3;for(let i=0;i<k;i++)group(avail[R()*avail.length|0],B/k);
- return{q,debut};
+ if(debut){group('blob',B*.45);group(debut,B*.55);if(big)elite();return{q,debut,big}}
+ const k=n<6?2:3;for(let i=0;i<k;i++){group(avail[R()*avail.length|0],B/k);if(i===0&&(big||(n>=11&&R()<.3)))elite()}
+ return{q,debut,big};
 }
 function callWave(){
  if(!G||G.over||G.wave>=30)return;
  const early=G.waves.length>0||G.enemies.length>0;
- G.wave++;const {q,debut}=makeWave(G.wave);
- G.waves.push({n:G.wave,q,t:0,alive:0});
+ G.wave++;const {q,debut,big}=makeWave(G.wave);
+ G.waves.push({n:G.wave,q,t:0,alive:0,big});G.bigW=!!big;
  if(early){const b=Math.round((8+G.wave)*DF().gold);G.gold+=b;addText(MP.end.x,MP.end.y-1,'Early bonus +'+b,'#F0C94A')}
  G.banT=1.6;sfx('wave');
- if(debut&&!G.seen[debut]){G.seen[debut]=1;const E=EN[debut];banner(debut==='boss'?ic('skull',1)+' BOSS: '+E.name+'!':ic(debut+'0',1)+' New monster: '+E.name,E.info)}
+ if(debut==='boss'){G.seen.boss=1;banner(ic('skull',1)+' BOSS: '+bossName()+'!',bossInfo())}
+ else if(debut&&!G.seen[debut]){G.seen[debut]=1;const E=EN[debut];banner(ic(debut+'0',1)+' New monster: '+E.name,E.info)}
+ else if(big)banner(ic('skull',1)+' Big wave!','Lots of monsters and an elite. Clear it for double gold!');
  ui.preview=null;refreshPanel();
 }
-function spawn(type,w,d=0){
+function spawn(type,w,d=0,elite=null){
  const def=EN[type],hm=hpMul(w.n),hp=def.hp*hm;
  const e={id:++EID,type,def,hp,max:hp,d,spd:def.spd*(1+.012*w.n),w,atk:def.atk*Math.sqrt(hm),x:0,y:0,prog:0,
-  slowT:0,slowA:0,frz:0,stun:0,burnT:0,burnD:0,poisT:0,poisD:0,curse:0,chillN:0,chillT:0,hcd:2,scd:4,blk:null,rev:false,hitT:0,cb:{},ph:Math.random()*6};
+  slowT:0,slowA:0,frz:0,stun:0,burnT:0,burnD:0,poisT:0,poisD:0,curse:0,chillN:0,chillT:0,hcd:2,scd:4,blk:null,rev:false,hitT:0,cb:{},ph:Math.random()*6,armor:def.armor||0,inv:!!def.inv,lives:def.lives,goldM:1};
+ if(def.boss){e.name=bossName();if(G.bossTrait&&TRAITS[G.bossTrait])applyTrait(e,G.bossTrait,true)}
+ if(elite){applyTrait(e,elite,false);e.hp*=2.5;e.max=e.hp;e.elite=true;e.goldM=5;e.lives=def.lives+1;
+  if(!G.seen.elite){G.seen.elite=1;banner(ic('crown',1)+' Elite monster!','Elites have a special power and drop lots of gold. Look for the crown!')}}
  w.alive++;G.enemies.push(e);setPos(e);return e;
 }
 function setPos(e){
@@ -451,7 +508,8 @@ function setPos(e){
  else{const p=posAt(e.d);e.x=p.x;e.y=p.y;e.prog=e.d/MP.len}
 }
 function waveDone(w){
- if(G.over)return;G.cleared++;const b=Math.round((20+3*w.n)*DF().gold);G.gold+=b;
+ if(G.over)return;G.cleared++;const b=Math.round((20+3*w.n)*DF().gold*(w.big?2:1));G.gold+=b;
+ if(w.n===25)banner(ic('skull',1)+' Boss warning!',`This game's boss on wave 30 is the ${bossName()}. ${bossInfo()}`);
  let wells=0;for(const t of G.towers)if(t.k==='gold'){const g=Math.round((20+15*lvl(t,'cash'))*DF().gold);wells+=g;G.gold+=g;addText(t.x,t.y-.3,'+'+g,'#F0C94A');sparkle(t.x,t.y,'#F0C94A',10)}
  if(wells)sfx('coin');
  G.score+=Math.round(50*w.n*SM());
@@ -466,15 +524,15 @@ function checkUnlocks(){
 }
 
 // ---------------- combat ----------------
-function targetable(e,D){return !e.dead&&!(e.def.inv&&!e.rev)&&!(D.ground&&e.def.fly)}
+function targetable(e,D,t){return !e.dead&&!(e.inv&&!e.rev&&!(t&&t.sees))&&!(D.ground&&e.def.fly)}
 function targets(t,s,n){
  const D=TW[t.k],arr=[],r2=s.range*s.range;
- for(const e of G.enemies){if(!targetable(e,D))continue;const dx=e.x-t.x,dy=e.y-t.y;if(dx*dx+dy*dy<=r2)arr.push(e)}
+ for(const e of G.enemies){if(!targetable(e,D,t))continue;const dx=e.x-t.x,dy=e.y-t.y;if(dx*dx+dy*dy<=r2)arr.push(e)}
  const m=t.mode;
  arr.sort(m===0?(a,b)=>b.prog-a.prog:m===1?(a,b)=>a.prog-b.prog:m===2?(a,b)=>b.hp-a.hp:(a,b)=>dist(a,t)-dist(b,t));
  return arr.slice(0,n);
 }
-function nearest(p,r,skip,D){let best=null,bd=r;for(const e of G.enemies){if(skip.has(e)||!targetable(e,D))continue;const d=dist(e,p);if(d<bd){bd=d;best=e}}return best}
+function nearest(p,r,skip,D,t){let best=null,bd=r;for(const e of G.enemies){if(skip.has(e)||!targetable(e,D,t))continue;const d=dist(e,p);if(d<bd){bd=d;best=e}}return best}
 function combo(e,txt,col){if(G.t-(e.cb[txt]||-9)<1.2)return;e.cb[txt]=G.t;pop(e.x,e.y-.45,txt,col,true);impStar(e.x,e.y,10,col,.14);hitStop(.06,.2);sparkle(e.x,e.y,col,14);sfx('combo')}
 function hit(e,dmg,src,child){
  if(e.dead)return;
@@ -485,13 +543,13 @@ function hit(e,dmg,src,child){
  if(D.k==='zap'&&e.poisT>0&&!child){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.6)continue;o.poisD=Math.max(o.poisD,e.poisD);o.poisT=Math.max(o.poisT,3);n++}if(n)combo(e,'SPREAD!','#2fd3a0')}
  if(D.push&&e.burnT>0){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.4)continue;o.burnD=Math.max(o.burnD,e.burnD);o.burnT=Math.max(o.burnT,2.5);n++}combo(e,'FIRESTORM!','#ff8a3c')}
  if(s.crit&&Math.random()<s.crit){m*=3;if(!child){pop(e.x,e.y-.35,'CRIT!','#F0E442');impStar(e.x,e.y,6,'#F0E442');hitStop(.035,.5);}}
- let a=dmg*m;const ar=e.def.armor||0;if(ar)a=Math.max(a*.25,a-ar);
+ let a=dmg*m;const ar=e.armor||0;if(ar)a=Math.max(a*.25,a-ar);
  e.hp-=a;e.hitT=.08;e.sq=.14;e.kp=m>=3?2:1;if(src.t){const dx=e.x-src.t.x,dy=e.y-src.t.y,L=Math.hypot(dx,dy)||1;e.kx=dx/L;e.ky=dy/L}
  if(D.burn){e.burnT=2.5;e.burnD=Math.max(e.burnT>0?e.burnD:0,D.burn*(s.dmgMul||1))}
- if(D.slow){e.slowT=2;e.slowA=D.slow;e.chillN=(e.chillT>0?e.chillN:0)+1;e.chillT=1.6;if(e.chillN>=3){e.frz=Math.max(e.frz,e.def.boss?.4:1.3);e.chillN=0}}
+ if(D.slow){e.slowT=2;e.slowA=s.slow||D.slow;if(e.frz<=0&&!(e.frzCd>0)){e.chillN=(e.chillT>0?e.chillN:0)+1;e.chillT=1.8;if(e.chillN>=(s.chillNeed||3)){e.frz=e.def.boss?.4:(s.frzDur||1.3);e.frzCd=e.frz+1.6;e.chillN=0}}}
  if(D.poison){e.poisT=4;e.poisD=Math.min(e.poisD+D.poison*(s.dmgMul||1),D.poison*3*(s.dmgMul||1))}
  if(D.stun)e.stun=Math.max(e.stun,e.def.boss?.15:D.stun);
- if(D.curse)e.curse=3;
+ if(D.curse){e.curse=3;if(e.inv)e.revT=Math.max(e.revT||0,2.5)}
  if(D.push){const k=e.def.boss?.15:e.type==='brute'?.5:1;e.d=Math.max(0,e.d-D.push*k);setPos(e)}
  if(e.hp<=0)kill(e);
 }
@@ -502,9 +560,9 @@ function explode(x,y,r,dmg,src,skip){
 function dot(e,a){if(e.dead)return;e.hp-=a*(e.curse>0?1.35:1);if(e.hp<=0)kill(e)}
 function kill(e){
  if(e.dead)return;e.dead=true;e.w.alive--;
- const g=Math.round((e.def.gold+Math.floor(e.w.n/8))*DF().gold);G.gold+=g;
+ const g=Math.round((e.def.gold*(e.goldM||1)+Math.floor(e.w.n/8))*DF().gold);G.gold+=g;if(e.elite){addText(e.x,e.y-.5,'+'+g,'#F0C94A');sparkle(e.x,e.y,'#F0C94A',16)}
  for(const t of G.towers)if(t.k==='gold'&&lvl(t,'lucky')&&dist(t,e)<=stats(t).range){G.gold+=lvl(t,'lucky');sparkle(e.x,e.y,'#F0C94A',3)}
- G.score+=Math.round(e.def.gold*10*SM());
+ G.score+=Math.round(e.def.gold*(e.goldM||1)*10*SM());
  burst(e.x,e.y,e.def.col,e.def.boss?60:10);sfx('pop');if(e.type!=='mini'&&!e.def.boss)impStar(e.x,e.y,4+Math.round((e.def.r||.3)*8),e.def.col,.1);
  if(e.type==='brute'){pop(e.x,e.y-.4,'POW!','#ff8a3c');hitStop(.04,.4);debris(e.x,e.y,'#6e5a48',6)}
  if(e.def.split)for(let i=0;i<2;i++){const m=spawn('mini',e.w,Math.max(0,e.d-.25*i));m.hp=m.max=EN.mini.hp*hpMul(e.w.n)}
@@ -520,7 +578,7 @@ function chain(t,s,e){
  const D=TW[t.k],src={D,s,t},seen=new Set();let cur=e,from={x:t.x,y:t.y-.2},dmg=s.dmg,left=D.chain+s.bounce+s.pierce;
  while(cur){hit(cur,dmg,src);impStar(cur.x,cur.y,4,'#fff7b0',.07);seen.add(cur);G.bolts.push({a:from,b:{x:cur.x,y:cur.y},life:.16,col:D.col});
   if(s.splash>0)explode(cur.x,cur.y,s.splash,dmg*.5,src,cur);
-  if(left--<=0)break;from={x:cur.x,y:cur.y};cur=nearest(cur,2.1,seen,D);dmg*=.85}
+  if(left--<=0)break;from={x:cur.x,y:cur.y};cur=nearest(cur,2.1,seen,D,t);dmg*=.85}
  t.fireT=.12;
 }
 function impact(p,e){
@@ -528,7 +586,7 @@ function impact(p,e){
  hit(e,p.dmg,p.src);
  {const ux=p.dir?p.dir[0]:p.ux||0,uy=p.dir?p.dir[1]:p.uy||0,heavy=p.k==='stone';e.kx=ux;e.ky=uy;sparks(e.x,e.y,ux,uy,heavy?'#ffb347':D.col,heavy?5:3);impStar(e.x,e.y,heavy?6:4,'#ffffff',.06);}
  if(s.splash>0)explode(e.x,e.y,s.splash,p.dmg*(D.splash?.7:.5),p.src,e);
- if(p.bounce>0){const n=nearest(e,2.2,p.hit,D);if(n)G.proj.push({...p,x:e.x,y:e.y,e:n,tx:n.x,ty:n.y,dmg:p.dmg*.75,bounce:p.bounce-1,pierce:0,hit:new Set(p.hit),dir:null,trav:0})}
+ if(p.bounce>0){const n=nearest(e,2.2,p.hit,D,p.src.t);if(n)G.proj.push({...p,x:e.x,y:e.y,e:n,tx:n.x,ty:n.y,dmg:p.dmg*.75,bounce:p.bounce-1,pierce:0,hit:new Set(p.hit),dir:null,trav:0})}
  if(p.k==='poison'||p.k==='ice'||p.k==='shadow')sparkle(e.x,e.y,D.col,3);
 }
 function stepProj(dt){
@@ -543,7 +601,7 @@ function stepProj(dt){
    }else{p.x+=dx/d*st;p.y+=dy/d*st}
   }else{
    const st=p.sp*dt;p.x+=p.dir[0]*st;p.y+=p.dir[1]*st;p.trav+=st;
-   for(const e of G.enemies){if(p.hit.has(e)||!targetable(e,p.src.D))continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.def.r+.12){impact(p,e);if(--p.pierce<=0){p.done=true;break}}}
+   for(const e of G.enemies){if(p.hit.has(e)||!targetable(e,p.src.D,p.src.t))continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.def.r+.12){impact(p,e);if(--p.pierce<=0){p.done=true;break}}}
    if(p.trav>p.src.s.range*1.3||p.x<-1||p.y<-1||p.x>COLS+1||p.y>ROWS+1)p.done=true;
   }
   if(p.k==='fire'&&Math.random()<.5)G.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*.6,vy:-.4,life:.3,max:.3,col:'#ffb347',sz:.07});
@@ -556,20 +614,20 @@ function step(dt){
  G.t+=dt;
  for(const k in G.cd)G.cd[k]=Math.max(0,G.cd[k]-dt);
  // waves spawning
- for(const w of G.waves){w.t+=dt;while(w.q.length&&w.q[0].at<=w.t){const s=w.q.shift();spawn(s.type,w)}}
+ for(const w of G.waves){w.t+=dt;while(w.q.length&&w.q[0].at<=w.t){const s=w.q.shift();spawn(s.type,w,0,s.elite)}}
  // rune buffs
  const runes=G.towers.filter(t=>t.k==='rune');
- for(const t of G.towers){t.buf=null;if(t.k==='rune')continue;for(const r of runes){if(dist(r,t)<=stats(r).range+.01){const b=t.buf||(t.buf={rate:1,dmg:1,range:1});b.rate=Math.max(b.rate,1.2+.1*lvl(r,'boost'));b.dmg=Math.max(b.dmg,1.12+.12*lvl(r,'power'));b.range=Math.max(b.range,1.1)}}}
- // reveal invisible
- const shadows=G.towers.filter(t=>t.k==='shadow').map(t=>({t,r:stats(t).range}));
- for(const e of G.enemies)if(e.def.inv){e.rev=e.revT>0||(G.t+e.ph)%3<1||shadows.some(o=>dist(o.t,e)<=o.r);if(e.revT>0)e.revT-=dt}
+ for(const t of G.towers){t.buf=null;t.sees=t.k==='shadow';if(t.k==='rune')continue;for(const r of runes){if(dist(r,t)<=stats(r).range+.01){const b=t.buf||(t.buf={rate:1,dmg:1,range:1}),pw=lvl(r,'power')+lvl(r,'boost'),sg=lvl(r,'sight');
+  b.rate=Math.max(b.rate,1.2+.1*pw);b.dmg=Math.max(b.dmg,1.12+.12*pw);b.range=Math.max(b.range,1.1+.1*Math.max(0,sg-1));if(sg)t.sees=true}}}
+ // invisible monsters flicker; cursed or meteor-hit ones stay visible for a while
+ for(const e of G.enemies)if(e.inv){e.rev=e.revT>0||(G.t+e.ph)%3<1;if(e.revT>0)e.revT-=dt}
  // guardians block
  for(const e of G.enemies)e.blk=null;
  for(const t of G.towers){if(t.k!=='summon')continue;
   const want=1+lvl(t,'more'),gl=lvl(t,'guard'),wm=1+.1*G.wave;
   while(t.mins.length<want)t.mins.push({hp:0,max:1,re:0,d:0});
   t.mins.forEach((m,i)=>{
-   if(m.hp<=0){m.re-=dt;if(m.re<=0&&t.ad!=null){m.max=90*(1+.6*gl)*wm;m.hp=m.max;m.d=Math.max(.8,t.ad-i*.5);const p=posAt(m.d);sparkle(p.x,p.y,'#56e39f',10)}return}
+   if(m.hp<=0){m.re-=dt;if(m.re<=0&&t.ad!=null){m.max=90*(1+.6*gl)*wm;m.hp=m.max;m.d=Math.max(.8,Math.min(MP.len-.4,t.ad+GOFF[i%4]));const p=posAt(m.d);sparkle(p.x,p.y,'#56e39f',10)}return}
    const dps=14*(1+.6*gl)*wm*(t.buf?t.buf.dmg:1);let foe=null;
    for(const e of G.enemies){if(e.dead||e.def.fly)continue;const g=m.d-e.d;if(g>=-.05&&g<=.34){e.blk=m;if(!foe||e.d>foe.d)foe=e}}
    if(foe){dot(foe,dps*dt);for(const e of G.enemies)if(e.blk===m&&!e.dead)m.hp-=e.atk*dt;if(m.hp<=0){m.re=8*(1-.2*lvl(t,'quick'));const p=posAt(m.d);burst(p.x,p.y,'#56e39f',8)}}
@@ -581,9 +639,9 @@ function step(dt){
   if(e.burnT>0){e.burnT-=dt;dot(e,e.burnD*dt*(e.def.ghost?1.6:1));if(Math.random()<.15)G.parts.push({x:e.x+(Math.random()-.5)*.3,y:e.y,vx:0,vy:-.6,life:.4,max:.4,col:'#ff8a3c',sz:.06})}
   if(e.poisT>0){e.poisT-=dt;dot(e,e.poisD*dt);if(Math.random()<.1)G.parts.push({x:e.x+(Math.random()-.5)*.3,y:e.y,vx:0,vy:-.4,life:.5,max:.5,col:'#2fd3a0',sz:.05})}else e.poisD=0;
   if(e.dead)continue;
-  e.curse=Math.max(0,e.curse-dt);e.slowT=Math.max(0,e.slowT-dt);e.frz=Math.max(0,e.frz-dt);e.stun=Math.max(0,e.stun-dt);e.chillT=Math.max(0,e.chillT-dt);e.hitT=Math.max(0,e.hitT-dt);e.sq=Math.max(0,(e.sq||0)-dt);
+  e.curse=Math.max(0,e.curse-dt);e.slowT=Math.max(0,e.slowT-dt);e.frz=Math.max(0,e.frz-dt);if(e.frzCd>0)e.frzCd-=dt;e.stun=Math.max(0,e.stun-dt);e.chillT=Math.max(0,e.chillT-dt);e.hitT=Math.max(0,e.hitT-dt);e.sq=Math.max(0,(e.sq||0)-dt);
   if(e.def.heal){e.hcd-=dt;if(e.hcd<=0){e.hcd=2;G.booms.push({x:e.x,y:e.y,r:1.5,life:.5,max:.5,col:'#7dffa0',ring:1});for(const o of G.enemies){if(o.dead||dist(o,e)>1.5)continue;o.hp=Math.min(o.max,o.hp+o.max*(o.def.boss?.02:.1))}}}
-  if(e.def.boss){e.scd-=dt;if(e.scd<=0){e.scd=5;for(let i=0;i<2;i++){const m=spawn('imp',e.w,Math.max(0,e.d-.3*i));}}}
+  if(e.def.boss||e.brood){e.scd-=dt;if(e.scd<=0){e.scd=e.brood||5;for(let i=0;i<(e.broodN||2);i++)spawn('imp',e.w,Math.max(0,e.d-.3*i))}}
   const stopped=e.frz>0||e.stun>0||(e.blk&&!e.def.fly);
   if(!stopped){e.d+=e.spd*(e.slowT>0?1-e.slowA:1)*dt;setPos(e)}
   if(e.d>=(e.def.fly?MP.flyLen:MP.len)){leak(e)}
@@ -593,6 +651,8 @@ function step(dt){
  for(const t of G.towers){
   const D=TW[t.k];if(D.eco||D.aura||D.summon)continue;
   const s=stats(t);t.fireT=Math.max(0,t.fireT-dt);
+  if(D.nova){t.cd-=dt;if(t.cd<=0){const r2=s.range*s.range,tg=G.enemies.filter(e=>targetable(e,D,t)&&(e.x-t.x)**2+(e.y-t.y)**2<=r2);
+   if(tg.length){t.cd=1/s.rate;const src={D,s,t};for(const e of tg)hit(e,s.dmg,src);G.booms.push({x:t.x,y:t.y,r:s.range,life:.45,max:.45,col:'#9fe6ff',ring:1,nova:1});t.fireT=.12;sfx('ice')}else t.cd=0}continue}
   if(D.beam){
    const tg=targets(t,s,s.n);t.beams=tg;const ids=new Set(tg.map(e=>e.id));
    for(const id in t.ramp)if(!ids.has(+id))delete t.ramp[id];
@@ -601,8 +661,8 @@ function step(dt){
    if(tg.length){if(t.cd<=0){t.cd+=1/s.rate;const src={D,s,t};
     for(const e of tg){const mult=1+Math.min(3,(t.ramp[e.id]||0)*1.1),dm=s.dmg*mult;hit(e,dm,src);
      if(s.splash>0&&Math.random()<.25)explode(e.x,e.y,s.splash,dm*1.5,src,e);
-     if(s.bounce){const seen=new Set([e]);let c=e;for(let i=0;i<s.bounce;i++){c=nearest(c,1.6,seen,D);if(!c)break;seen.add(c);hit(c,dm*.6,src,true)}}
-     if(s.pierce){const dx=e.x-t.x,dy=e.y-t.y,L=Math.hypot(dx,dy)||1;let n=0;for(const o of G.enemies){if(o===e||!targetable(o,D)||n>=s.pierce)continue;const px=o.x-t.x,py=o.y-t.y,along=(px*dx+py*dy)/L;if(along<0||along>s.range)continue;const perp=Math.abs(px*dy-py*dx)/L;if(perp<.3){hit(o,dm*.7,src,true);n++}}}
+     if(s.bounce){const seen=new Set([e]);let c=e;for(let i=0;i<s.bounce;i++){c=nearest(c,1.6,seen,D,t);if(!c)break;seen.add(c);hit(c,dm*.6,src,true)}}
+     if(s.pierce){const dx=e.x-t.x,dy=e.y-t.y,L=Math.hypot(dx,dy)||1;let n=0;for(const o of G.enemies){if(o===e||!targetable(o,D,t)||n>=s.pierce)continue;const px=o.x-t.x,py=o.y-t.y,along=(px*dx+py*dy)/L;if(along<0||along>s.range)continue;const perp=Math.abs(px*dy-py*dx)/L;if(perp<.3){hit(o,dm*.7,src,true);n++}}}
     }}}else t.cd=Math.max(t.cd,0);
    continue;
   }
@@ -614,7 +674,7 @@ function step(dt){
  for(const m of G.meteors){m.t-=dt;if(m.t<=0&&!m.done){m.done=true;const src={D:{k:'meteor',fire:1,burn:10,col:'#ff8a3c'},s:{dmgMul:1+G.wave*.1}};
   G.booms.push({x:m.x,y:m.y,r:1.7,life:.8,max:.8,col:'#ff8a3c',big:1});G.flash=.15;sfx('boom');burst(m.x,m.y,'#ffb347',30);
   invFrame(.05);hitStop(.09,0);impStar(m.x,m.y,17,'#ff8a3c',.16);debris(m.x,m.y,'#6e5a48',10,1.3);debris(m.x,m.y,'#ff8a3c',4,1.1);pop(m.x,m.y-.9,'BOOM!','#ff8a3c',true);
-  for(const e of G.enemies){if(e.dead)continue;if(Math.hypot(e.x-m.x,e.y-m.y)<=1.7+e.def.r*.5){if(e.def.inv)e.revT=3;hit(e,120+35*G.wave,src)}}}}
+  for(const e of G.enemies){if(e.dead)continue;if(Math.hypot(e.x-m.x,e.y-m.y)<=1.7+e.def.r*.5){if(e.inv)e.revT=3;hit(e,120+35*G.wave,src)}}}}
  G.meteors=G.meteors.filter(m=>!m.done);
  // waves done
  for(const w of G.waves.slice())if(!w.q.length&&w.alive<=0){G.waves.splice(G.waves.indexOf(w),1);waveDone(w)}
@@ -626,7 +686,7 @@ function step(dt){
  G.banT=Math.max(0,G.banT-dt);G.flash=Math.max(0,G.flash-dt);G.hurt=Math.max(0,(G.hurt||0)-dt);
 }
 function leak(e){
- e.dead=true;G.leaks=G.leaks||{};G.leaks[e.type+'@'+e.w.n]=(G.leaks[e.type+'@'+e.w.n]||0)+e.def.lives;e.w.alive--;G.lives=Math.max(0,G.lives-e.def.lives);G.hurt=.5;sfx('leak');hitStop(.05,.3);impStar(MP.end.x,MP.end.y,9,'#ff3d6e',.14);burst(MP.end.x,MP.end.y,'#ff5f7a',12);
+ e.dead=true;G.leaks=G.leaks||{};G.leaks[e.type+'@'+e.w.n]=(G.leaks[e.type+'@'+e.w.n]||0)+e.lives;e.w.alive--;G.lives=Math.max(0,G.lives-e.lives);G.hurt=.5;sfx('leak');hitStop(.05,.3);impStar(MP.end.x,MP.end.y,9,'#ff3d6e',.14);burst(MP.end.x,MP.end.y,'#ff5f7a',12);
  if(G.lives<=0&&!G.over){if(!G.retry){G.retry=true;openOv('oRetry')}else gameOver()}
 }
 function castMeteor(x,y){if(G.cd.met>0)return;G.cd.met=35;G.meteors.push({x,y,t:.6,sx:x+2.2,sy:y-4});sfx('meteor');ui.spell=null;refreshPanel()}
@@ -755,6 +815,8 @@ const ART={
  broken:['.rrr.rrr.','rwpr.rrrr','rprr.rrrr','rrr.rrrrR','.rrr.rrR.','..rr.rR..','...r.R...','....R....'],
  skull:['..hhhhh..','.hwwwwwh.','hwwwwwwwh','hwxxwxxwh','hwxxwxxwh','.hwwxwwh.','..hwwwh..','..h.h.h..'],
  lock:['..ggg...','.g...g..','.g...g..','oooooooo','oyyyyyyo','oyyOOyyo','oyyyOyyo','oooooooo'],
+ eye:['....www....','..wwwwwww..','.wwwbBbwww.','wwwbB0Bbwww','.wwwbBbwww.','..wwwwwww..','....www....'],
+ shard:['bbbbbbb','bcWcWcb','.bcWcb.','.bcWcb.','..bWb..','..bcb..','...b...'],
  target:['...rrrr...','..r....r..','.r.wwww.r.','r.w.rr.w.r','r.w.rr.w.r','.r.wwww.r.','..r....r..','...rrrr...'],
  close:['w.....w','ww...ww','.ww.ww.','..www..','.ww.ww.','ww...ww','w.....w'],
  range:['..bbbb..','.b....b.','b..bb..b','b.bwwb.b','b.bwwb.b','b..bb..b','.b....b.','..bbbb..'],
@@ -800,7 +862,7 @@ buildArt();
 function iconURL(c,sc=6){const k=document.createElement('canvas');k.width=c.width*sc;k.height=c.height*sc;const g=k.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,k.width,k.height);return k.toDataURL()}
 (function(){
  let css='';const add=(n,c)=>{css+=`.i-${n}{--im:url(${iconURL(c)});--iw:${c.width};--ih:${c.height}}`};
- for(const n of ['heart','coin','star','starOff','pause','play','ffwd','meteorI','freeze','resume','trophy','book','sndOn','sndOff','restart','home','back','check','easy','normal','hard','sparkle','crown','broken','skull','lock','target','close','range','multi','dmg','boom','bounce','pierce','crit','bag','shield','more','wave','crystal','blob0','imp0','brute0','ghost0','bat0','split0','heal0','inv0','boss0'])add(n,SPR[n]);
+ for(const n of ['heart','coin','star','starOff','pause','play','ffwd','meteorI','freeze','resume','trophy','book','sndOn','sndOff','restart','home','back','check','easy','normal','hard','sparkle','crown','broken','skull','lock','target','close','range','multi','dmg','boom','bounce','pierce','crit','bag','shield','more','wave','eye','shard','crystal','blob0','imp0','brute0','ghost0','bat0','split0','heal0','inv0','boss0'])add(n,SPR[n]);
  for(const k of ORDER)add('t-'+k,TWS[k][0]);
  css+=`.tb{--lockim:url(${iconURL(SPR.lock)})}`;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -878,7 +940,8 @@ function drawTower(c,k,x,y,t,lv,sel,ph=0){ // x,y = tile top-left
 const EFR={bat:10,imp:6};
 function drawEnemy(c,e,t){
  const d=e.def,[x,y]=S(e.x,e.y),n=e.type+(Math.floor(t*(EFR[e.type]||3)+e.ph)%2),s=SPR[n],hw=s.width>>1,hh=s.height>>1;
- let a=1;if(d.inv&&!e.rev)a=.16+.1*Math.sin(t*6+e.ph);if(d.ghost)a*=.85;
+ let a=1;if(e.inv&&!e.rev)a=.16+.1*Math.sin(t*6+e.ph);if(d.ghost)a*=.85;
+ if(e.elite&&a>.5){glow(c,x,y,hw+7,TRAITS[e.trait].col,.55+.15*Math.sin(t*5));if(e.trait==='swift'){c.fillStyle='#ffd94a';for(let i=0;i<3;i++)c.fillRect(x-hw-4-((t*20+i*3|0)%5),y-2+i*2,2,1)}}
  if(d.boss)glow(c,x,y,26,'#ff3d6e',.35+.1*Math.sin(t*3));else glow(c,x,y,Math.max(6,Math.round(s.width*.8)),d.col,.22*a);
  const bob=e.frz>0||e.stun>0?0:Math.round(Math.sin(t*7+e.ph)*.7);
  let qx=x,qy=y+bob,dw=0,dh=0;if(e.sq>0){const k=e.sq/.14,kp=e.kp||1,[vx,vy]=land?[e.ky||0,e.kx||0]:[e.kx||0,e.ky||0];qx+=Math.round(vx*2*kp*k);qy+=Math.round(vy*2*kp*k);if(k>.45){dw=2*kp;dh=-2*kp}else{dw=-1;dh=1}}
@@ -887,7 +950,8 @@ function drawEnemy(c,e,t){
  else if(e.slowT>0){c.fillStyle='rgba(140,210,255,.9)';for(let i=-hw;i<=hw;i+=2)c.fillRect(x+i,y+hh+1,1,1)}
  if(e.curse>0)for(let i=0;i<4;i++){const q=t*3+i*1.57;c.fillStyle='#b0a0ff';c.fillRect(Math.round(x+Math.cos(q)*(hw+3)),Math.round(y+Math.sin(q)*(hh+2)),1,1)}
  if(e.stun>0)for(let i=0;i<3;i++){const q=t*6+i*2.1;c.fillStyle='#F0E442';c.fillRect(Math.round(x+Math.cos(q)*hw*.8),Math.round(y-hh-2+Math.sin(q)),1,1)}
- if(e.hp<e.max&&!d.boss&&!(d.inv&&!e.rev))hpBar(c,x,y-hh-4,Math.max(8,hw*2),e.hp/e.max);
+ if(e.hp<e.max&&!d.boss&&!(e.inv&&!e.rev))hpBar(c,x,y-hh-4,Math.max(8,hw*2),e.hp/e.max);
+ if(e.elite&&a>.5)spr(c,'crown',x,y-hh-(e.hp<e.max?9:5)+bob);
 }
 function hpBar(c,x,y,w,f,col){f=Math.max(0,Math.min(1,f));const bx=x-(w>>1);c.fillStyle='#0a0614';c.fillRect(bx-1,y-1,w+2,4);c.fillStyle='#3a2f5a';c.fillRect(bx,y,w,2);c.fillStyle=col||(f>.5?'#5dff8a':f>.25?'#F0E442':'#ff5f7a');c.fillRect(bx,y,Math.ceil(w*f),2)}
 function rangeCircle(c,x,y,r,col,t){const [sx,sy]=S(x,y);c.globalAlpha=.08;pdisc(c,sx,sy,r*TS,'#ffffff');c.globalAlpha=.9;pring(c,sx,sy,r*TS,col,.16,t*.8);c.globalAlpha=1}
@@ -964,7 +1028,8 @@ function draw(){
  if(ui.sel&&G.towers.includes(ui.sel)){const s=stats(ui.sel);rangeCircle(c,ui.sel.x,ui.sel.y,s.range,TW[ui.sel.k].col,t)}
  if(ui.preview){const k=ui.buildSel,p=ui.preview,[x,y]=S(p.c,p.r);rangeCircle(c,p.c+.5,p.r+.5,TW[k].range,TW[k].col,t);c.globalAlpha=.5+.25*Math.sin(t*6);drawTower(c,k,x,y,t,0,true);c.globalAlpha=1}
  // towers (lower ones drawn last so tall tops overlap correctly)
- for(const tw of G.towers.slice().sort((a,b)=>S(a.c,a.r)[1]-S(b.c,b.r)[1])){const [x,y]=S(tw.c,tw.r);drawTower(c,tw.k,x,y-(tw.fireT>0?1:0),t,totalLvl(tw),tw===ui.sel,tw.id*.7)}
+ for(const tw of G.towers.slice().sort((a,b)=>S(a.c,a.r)[1]-S(b.c,b.r)[1])){const [x,y]=S(tw.c,tw.r);drawTower(c,tw.k,x,y-(tw.fireT>0?1:0),t,totalLvl(tw),tw===ui.sel,tw.id*.7);
+  if(tw.sees&&tw.k!=='shadow'){const ey=y-8,op=Math.floor(t*1.3+tw.id)%6;c.fillStyle='#0a0614';c.fillRect(x+4,ey-1,8,op?5:3);c.fillStyle='#ffffff';if(op){c.fillRect(x+5,ey,6,3);c.fillStyle='#8f7dff';c.fillRect(x+7,ey,2,3)}else c.fillRect(x+5,ey+1,6,1)}}
  // guardians
  for(const tw of G.towers)if(tw.k==='summon')for(const m of tw.mins){if(m.hp<=0)continue;const p=posAt(m.d),[x,y]=S(p.x,p.y);glow(c,x,y,8,'#56e39f',.3);spr(c,'guard',x,y+Math.round(Math.sin(t*5+m.d)*.6));hpBar(c,x,y-9,10,m.hp/m.max,'#56e39f')}
  {const [ex,ey]=S(MP.end.x,MP.end.y);drawCrystal(c,ex,ey+6,t,G.hurt>0)}
@@ -982,7 +1047,7 @@ function draw(){
   for(let i=0;i<n;i++){c.globalAlpha=.55;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],b.col,3);c.globalAlpha=1;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'#ffffff',1)}}
  c.restore();
  // explosions and heal rings
- for(const b of G.booms){if(b.ring){const [sx,sy]=S(b.x,b.y),f=1-b.life/b.max;c.globalAlpha=.85*(1-f);pring(c,sx,sy,b.r*TS*f,b.col);c.globalAlpha=1}else drawBoom(c,b)}
+ for(const b of G.booms){if(b.ring){const [sx,sy]=S(b.x,b.y),f=1-b.life/b.max,ef=b.nova?Math.min(1,f*2.2):f;c.globalAlpha=.85*(1-f);pring(c,sx,sy,b.r*TS*ef,b.col);if(b.nova){pring(c,sx,sy,Math.max(1,b.r*TS*ef-1),'#ffffff');c.fillStyle='#e4f7ff';for(let i=0;i<10;i++){const a=i*.628+b.x,rr=b.r*TS*ef*(.55+.3*((i*7)%3)/2);c.fillRect(Math.round(sx+Math.cos(a)*rr),Math.round(sy+Math.sin(a)*rr),1,1)}}c.globalAlpha=1}else drawBoom(c,b)}
  // meteors
  for(const m of G.meteors){const f=1-m.t/.6,x=m.sx+(m.x-m.sx)*f,y=m.sy+(m.y-m.sy)*f,[sx,sy]=S(x,y),[tx,ty]=S(m.x,m.y),[qx,qy]=S(m.sx,m.sy),L=Math.hypot(sx-qx,sy-qy)||1;
   c.globalAlpha=.85;pring(c,tx,ty,1.7*TS,'#ff8a3c',.22,t*2);c.globalAlpha=1;
@@ -1001,12 +1066,12 @@ function draw(){
  if(FX.zoom&&!RM)zoomWorld(c);
  // boss bar
  const boss=G.enemies.find(e=>e.def.boss);
- if(boss){const w=CW-24,x=12,y=4,f=Math.max(0,boss.hp/boss.max);c.fillStyle='#0a0614';c.fillRect(x-2,y-2,w+4,13);c.fillStyle='#3a1020';c.fillRect(x,y,w,9);c.fillStyle='#ff3d6e';c.fillRect(x,y,Math.ceil(w*f),9);c.fillStyle='#ff8fa3';c.fillRect(x,y,Math.ceil(w*f),2);ptext(c,'SHADOW TITAN',CW/2,y+5,'#ffffff')}
+ if(boss){const w=CW-24,x=12,y=4,f=Math.max(0,boss.hp/boss.max);c.fillStyle='#0a0614';c.fillRect(x-2,y-2,w+4,13);c.fillStyle='#3a1020';c.fillRect(x,y,w,9);c.fillStyle='#ff3d6e';c.fillRect(x,y,Math.ceil(w*f),9);c.fillStyle='#ff8fa3';c.fillRect(x,y,Math.ceil(w*f),2);ptext(c,(boss.name||EN.boss.name).toUpperCase(),CW/2,y+5,'#ffffff')}
  // wave banner
  if(G.banT>0){const el=1.6-G.banT,env=Math.min(1,el/.12,G.banT/.3),cy=Math.round(CH*.42),bh=26,top=cy-bh/2;c.globalAlpha=env;
-  c.fillStyle='#0b3a5c';c.fillRect(0,top,CW,bh);c.fillStyle='#56B4E9';c.fillRect(0,top,CW,1);c.fillRect(0,top+bh-1,CW,1);
+  c.fillStyle=G.bigW?'#5c0b2a':'#0b3a5c';c.fillRect(0,top,CW,bh);c.fillStyle=G.bigW?'#ff5f7a':'#56B4E9';c.fillRect(0,top,CW,1);c.fillRect(0,top+bh-1,CW,1);
   c.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<8;i++)c.fillRect(Math.round(CW-((t*180+hash(i)*CW*2)%(CW*1.4))),top+3+Math.floor(hash(i+4)*(bh-6)),8+Math.floor(hash(i)*14),1);
-  const txt=G.wave===30?'FINAL WAVE!':'WAVE '+G.wave;c.font='16px PS2P';const sz=c.measureText(txt).width<=CW-10?16:8;
+  const txt=G.wave===30?'FINAL WAVE!':G.bigW?'BIG WAVE '+G.wave+'!':'WAVE '+G.wave;c.font='16px PS2P';const sz=c.measureText(txt).width<=CW-10?16:8;
   ptext(c,txt,CW/2+Math.round(Math.max(0,1-el/.22)*CW),cy+1,'#F0E442',sz,false);c.globalAlpha=1}
  if(G.flash>0){c.fillStyle=hexA(G.flashCol||'#ffffff',G.flash*.8);c.fillRect(0,0,CW,CH);if(G.flash<.02)G.flashCol=null}
  if(G.hurt>0&&Math.floor(t*12)%2){c.fillStyle='#ff3d6e';c.fillRect(0,0,CW,2);c.fillRect(0,CH-2,CW,2);c.fillRect(0,0,2,CH);c.fillRect(CW-2,0,2,CH)}
@@ -1049,16 +1114,22 @@ function refreshUp(){
  const t=ui.sel,D=TW[t.k],s=stats(t);
  const icn=$('#uIc');if(icn.dataset.k!==t.k){icn.dataset.k=t.k;iconCanvas(icn,t.k)}
  $('#uName').textContent=D.name;
- let info;if(D.eco)info=`+${Math.round((20+15*lvl(t,'cash'))*DF().gold)} gold per wave`;else if(D.aura)info=`Boost: ${Math.round((.2+.1*lvl(t,'boost'))*100)}% speed · ${Math.round((.12+.12*lvl(t,'power'))*100)}% damage`;
+ let info;if(D.eco)info=`+${Math.round((20+15*lvl(t,'cash'))*DF().gold)} gold per wave`;else if(D.aura){const pw=lvl(t,'power')+lvl(t,'boost'),sg=lvl(t,'sight');info=sg?`Nearby towers see invisible${sg>1?' · +'+(sg-1)*10+'% range':''} · +20% speed`:`Boost: ${Math.round((.2+.1*pw)*100)}% speed · ${Math.round((.12+.12*pw)*100)}% damage`}
+ else if(D.nova)info=`Blast ${s.dmg.toFixed(1)} · ${s.rate.toFixed(1)}/sec · slow ${Math.round(s.slow*100)}% · freeze after ${s.chillNeed}`;
  else if(D.summon)info=`${1+lvl(t,'more')} guardian${lvl(t,'more')?'s':''} · strength ${1+lvl(t,'guard')}`;
  else info=`Damage ${s.dmg.toFixed(s.dmg<10?1:0)}${s.n>1?' ×'+s.n:''} · ${s.rate.toFixed(1)}/sec · range ${s.range.toFixed(1)}`;
  $('#uInfo').textContent=info;
  const showT=!(D.eco||D.aura||D.summon),uT=$('#uT');uT.style.display=showT?'':'none';if(uT.dataset.m!==String(t.mode)){uT.dataset.m=t.mode;uT.innerHTML=ic('target')+TARG[t.mode]}
  if(!$('#uSell').dataset.sure)$('#uSell').textContent='Sell +'+Math.floor(t.spent*.7);
- const ups=upsFor(t.k),g=$('#ug');
- if(g.dataset.k!==t.k+'|'+t.id){g.dataset.k=t.k+'|'+t.id;g.innerHTML='';for(const u of ups){const b=document.createElement('button');b.className='ub';b.dataset.u=u;b.innerHTML=`${ic(UPG[u].e)}<span class="n">${UPG[u].n}</span><span class="pc"><span class="p"></span><span class="c"></span></span>`;b.onclick=()=>{if(upgrade(ui.sel,u)){tip(`${ic(UPG[u].e,1)} <b>${UPG[u].n}</b>: ${UPG[u].d}`);$('#tip').dataset.keep=1}else if(lvl(ui.sel,u)<upMax(u))tip(`Need ${upCost(ui.sel,u)} ${ic('coin',1)} for <b>${UPG[u].n}</b>: ${UPG[u].d}`);refreshUp();refreshBar()};g.appendChild(b)}}
+ const ups=upsFor(t.k),g=$('#ug'),P=UPS[t.k].path,ch=pathOf(t);
+ if(g.dataset.k!==t.k+'|'+t.id){g.dataset.k=t.k+'|'+t.id;g.innerHTML='';for(const u of ups){const b=document.createElement('button');b.className='ub'+(P.includes(u)?' path':'');if(P.includes(u))b.style.gridColumn=u===P[0]?'1 / span 2':'span 2';b.dataset.u=u;b.innerHTML=`${ic(UPG[u].e)}<span class="n">${UPG[u].n}</span><span class="pc"><span class="p"></span><span class="c"></span></span>`;b.onclick=()=>{const T=ui.sel;
+  if(isPath(T.k,u)){const c0=pathOf(T),o=UPS[T.k].path.find(x=>x!==u);
+   if(c0&&c0!==u){tip(`This tower picked <b>${UPG[c0].n}</b>. Sell it and build a new one to try <b>${UPG[u].n}</b>.`);$('#tip').dataset.keep=1;sfx('no');return}
+   if(!c0&&G.gold>=upCost(T,u)&&b.dataset.sure!=='1'){for(const x of g.children)delete x.dataset.sure;b.dataset.sure='1';tip(`Pick <b>${UPG[u].n}</b>? ${UPG[u].d} <b>${UPG[o].n}</b> gets locked. Tap again to pick it!`);$('#tip').dataset.keep=1;return}}
+  delete b.dataset.sure;
+  if(upgrade(ui.sel,u)){tip(`${ic(UPG[u].e,1)} <b>${UPG[u].n}</b>: ${UPG[u].d}`);$('#tip').dataset.keep=1}else if(lvl(ui.sel,u)<upMax(u))tip(`Need ${upCost(ui.sel,u)} ${ic('coin',1)} for <b>${UPG[u].n}</b>: ${UPG[u].d}`);refreshUp();refreshBar()};g.appendChild(b)}}
  for(const b of g.children){const u=b.dataset.u,L=lvl(t,u),mx=upMax(u),maxed=L>=mx,p=b.querySelector('.p');if(p.dataset.l!==L+'/'+mx){p.dataset.l=L+'/'+mx;p.innerHTML='<i class="on"></i>'.repeat(L)+'<i></i>'.repeat(mx-L)}
-  const c=maxed?'MAX':String(upCost(t,u));const ce=b.querySelector('.c');if(ce.textContent!==c)ce.textContent=c;b.classList.toggle('max',maxed);b.classList.toggle('poor',!maxed&&G.gold<upCost(t,u))}
+  const lk=P.includes(u)&&ch&&ch!==u,c=lk?'LOCKED':maxed?'MAX':String(upCost(t,u));const ce=b.querySelector('.c');if(ce.textContent!==c)ce.textContent=c;b.classList.toggle('max',maxed);b.classList.toggle('lockd',!!lk);b.classList.toggle('chosen',P.includes(u)&&ch===u);b.classList.toggle('poor',!lk&&!maxed&&G.gold<upCost(t,u))}
 }
 let lastHud='';
 function hud(){
