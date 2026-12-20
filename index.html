@@ -302,6 +302,9 @@ const UPG={
  more:{n:'More guardians',e:'more',d:'One more guardian.'},
  quick:{n:'Quick return',e:'restart',d:'Guardians come back faster.'},
 };
+// some towers word a shared upgrade their own way
+const UPGX={sun:{multi:{n:'More beams',e:'multi',d:'Fires one more laser at a second monster.'},pierce:{n:'Pierce',e:'pierce',d:'The laser also burns monsters behind its target.'}}};
+const UG=(k,u)=>(UPGX[k]&&UPGX[k][u])||UPG[u];
 // each tower: core upgrades anyone can buy, plus two paths. Buying one path locks the other.
 const UPS={
  bolt:{core:['dmg','speed','range','crit'],path:['multi','pierce']},
@@ -547,7 +550,7 @@ function targets(t,s,n){
  return arr.slice(0,n);
 }
 function nearest(p,r,skip,D,t){let best=null,bd=r;for(const e of G.enemies){if(skip.has(e)||!targetable(e,D,t))continue;const d=dist(e,p);if(d<bd){bd=d;best=e}}return best}
-function combo(e,txt,col){if(G.t-(e.cb[txt]||-9)<1.2)return;e.cb[txt]=G.t;pop(e.x,e.y-.45,txt,col,true);impStar(e.x,e.y,10,col,.14);hitStop(.06,.2);sparkle(e.x,e.y,col,14);sfx('combo')}
+function combo(e,txt,col){if(G.t-(e.cb[txt]||-9)<1.2)return;e.cb[txt]=G.t;G.cbT=G.cbT||{};const say=G.t-(G.cbT[txt]||-9)>=1.5;if(say)G.cbT[txt]=G.t;if(say){pop(e.x,e.y-.45,txt,col,true);impStar(e.x,e.y,7,col,.12);hitStop(.05,.2);sfx('combo')}sparkle(e.x,e.y,col,say?12:6)}
 function hit(e,dmg,src,child){
  if(e.dead)return;
  const D=src.D,s=src.s;let m=1;
@@ -558,7 +561,7 @@ function hit(e,dmg,src,child){
  if(D.push&&e.burnT>0){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.4)continue;o.burnD=Math.max(o.burnD,e.burnD);o.burnT=Math.max(o.burnT,2.5);n++}combo(e,'FIRESTORM!','#ff8a3c')}
  if(s.crit&&Math.random()<s.crit){m*=3;if(!child){pop(e.x,e.y-.35,'CRIT!','#F0E442');impStar(e.x,e.y,6,'#F0E442');hitStop(.035,.5);}}
  let a=dmg*m;const ar=e.armor||0;if(ar)a=Math.max(a*.25,a-ar);
- e.hp-=a;e.hitT=.08;e.sq=.14;e.kp=m>=3?2:1;if(src.t){const dx=e.x-src.t.x,dy=e.y-src.t.y,L=Math.hypot(dx,dy)||1;e.kx=dx/L;e.ky=dy/L}
+ e.hp-=a;if(!(e.fx>G.t)){e.hitT=.07;e.sq=.14;e.fx=G.t+(e.def.boss?.45:.15)}e.kp=m>=3?2:1;if(src.t){const dx=e.x-src.t.x,dy=e.y-src.t.y,L=Math.hypot(dx,dy)||1;e.kx=dx/L;e.ky=dy/L}
  if(D.burn){e.burnT=2.5;e.burnD=Math.max(e.burnT>0?e.burnD:0,D.burn*(s.dmgMul||1))}
  if(D.slow){e.slowT=2;e.slowA=s.slow||D.slow;if(e.frz<=0&&!(e.frzCd>0)){e.chillN=(e.chillT>0?e.chillN:0)+1;e.chillT=1.8;if(e.chillN>=(s.chillNeed||3)){e.frz=e.def.boss?.4:(s.frzDur||1.3);e.frzCd=e.frz+1.6;e.chillN=0}}}
  if(D.poison){e.poisT=4;e.poisD=Math.min(e.poisD+D.poison*(s.dmgMul||1),D.poison*3*(s.dmgMul||1))}
@@ -1016,7 +1019,7 @@ function drawEnemy(c,e,t){
  if(d.boss)glow(c,x,y,26,'#ff3d6e',.35+.1*Math.sin(t*3));else glow(c,x,y,Math.max(6,Math.round(s.width*.8)),d.col,.22*a);
  const bob=e.frz>0||e.stun>0?0:Math.round(Math.sin(t*7+e.ph)*.7);
  let qx=x,qy=y+bob,dw=0,dh=0;if(e.sq>0){const k=e.sq/.14,kp=e.kp||1,[vx,vy]=land?[e.ky||0,e.kx||0]:[e.kx||0,e.ky||0];qx+=Math.round(vx*2*kp*k);qy+=Math.round(vy*2*kp*k);if(k>.45){dw=2*kp;dh=-2*kp}else{dw=-1;dh=1}}
- c.globalAlpha=a;shadow(c,x+.5,y+hh+(d.fly?5:0),hw+(d.boss?4:1.5),d.boss?4:2.2,d.fly?.45:.85);sprSq(c,s,qx,qy,dw,dh);if(e.hitT>0)sprSq(c,s,qx,qy,dw,dh,'#ffffff');c.globalAlpha=1;
+ c.globalAlpha=a;shadow(c,x+.5,y+hh+(d.fly?5:0),hw+(d.boss?4:1.5),d.boss?4:2.2,d.fly?.45:.85);sprSq(c,s,qx,qy,dw,dh);if(e.hitT>0){c.globalAlpha=a*(d.boss?.45:1);sprSq(c,s,qx,qy,dw,dh,'#ffffff')}c.globalAlpha=1;
  if(e.frz>0){const bx=x-hw-1,by=y-hh-1,bw=hw*2+3,bh=hh*2+3;c.fillStyle='rgba(160,225,255,.45)';c.fillRect(bx,by,bw,bh);c.fillStyle='#e4f7ff';c.fillRect(bx,by,bw,1);c.fillRect(bx,by+bh-1,bw,1);c.fillRect(bx,by,1,bh);c.fillRect(bx+bw-1,by,1,bh);c.fillStyle='#ffffff';c.fillRect(bx+2,by+2,2,1);c.fillRect(bx+2,by+3,1,1)}
  else if(e.slowT>0){c.fillStyle='rgba(140,210,255,.9)';for(let i=-hw;i<=hw;i+=2)c.fillRect(x+i,y+hh+1,1,1)}
  if(e.curse>0)for(let i=0;i<4;i++){const q=t*3+i*1.57;c.fillStyle='#b0a0ff';c.fillRect(Math.round(x+Math.cos(q)*(hw+3)),Math.round(y+Math.sin(q)*(hh+2)),1,1)}
@@ -1062,9 +1065,10 @@ function drawBoom(c0,b){const [qx,qy]=S(b.x,b.y),f=1-b.life/b.max,R=Math.max(4,b
 function sprSq(c,s,x,y,dw,dh,flat){const w=s.width+dw,h=s.height+dh;blit(c,s,Math.round(x-w/2),Math.round(y+s.height/2-h),w,h,flat)}
 // comic callouts: slanted pixel text that pops in at 2x over a starburst
 const PT={};
-function popSpr(txt,sl){const key=txt+sl;if(PT[key])return PT[key];const a=document.createElement('canvas'),g=a.getContext('2d');g.font='8px PS2P';const w=Math.ceil(g.measureText(txt).width)+4,h=12;a.width=w;a.height=h;
- ptext(g,txt,w/2,h/2,'#ffffff',8,false);const b=document.createElement('canvas');b.width=w+4;b.height=h;const q=b.getContext('2d');
- for(let y=0;y<h;y++){const off=sl>0?Math.round((h-1-y)*.3):Math.round(y*.3);q.drawImage(a,0,y,w,1,off,y,w,1)}
+function popSpr(txt,sl){const key=txt+sl+'|'+K;if(PT[key])return PT[key];const m=document.createElement('canvas').getContext('2d');m.font='5px PS2P';
+ // drawn at screen resolution and slanted with a skew, so the small words stay sharp
+ const w=Math.ceil(m.measureText(txt).width)+4,h=9,W=w+4,b=document.createElement('canvas');b.width=W*K;b.height=h*K;const q=b.getContext('2d');
+ q.setTransform(K,0,(sl>0?-.3:.3)*K,K,(sl>0?.3*(h-1):0)*K,0);ptext(q,txt,w/2,h/2,'#ffffff',5,false);b.lw=W;b.lh=h;
  if(!document.fonts||document.fonts.check('8px PS2P'))PT[key]=b;return b}
 const TF={C:['111','1..','1..','1..','111'],R:['11.','1.1','11.','1.1','1.1'],I:['111','.1.','.1.','.1.','111'],T:['111','.1.','.1.','.1.','.1.'],
  P:['11.','1.1','11.','1..','1..'],O:['111','1.1','1.1','1.1','111'],W:['1...1','1...1','1.1.1','1.1.1','.1.1.'],'!':['1','1','1','.','1']},TFC={};
@@ -1075,8 +1079,8 @@ function drawPop(c,o){
  if(o.tiny){const el=o.max-o.life,[x0,y0]=S(o.x,o.y),s=tinySpr(o.txt,el<.05?'#ffffff':o.col),y=y0-Math.round(Math.min(1,el/.2)*TS*.3+Math.max(0,el/o.max-.5)*TS*.4);
   c.globalAlpha=Math.min(1,o.life/o.max*3);c.drawImage(s,Math.max(0,Math.min(CW-s.width,Math.round(x0-s.width/2))),y-3);c.globalAlpha=1;return}
 const el=o.max-o.life,f=el/o.max,[x0,y0]=S(o.x,o.y),y=y0-Math.round(Math.min(1,el/.25)*TS*.35+Math.max(0,f-.5)*TS*.6),x=x0+(el<.12?Math.round((Math.random()-.5)*3):0);
- if(el<.3){const R=(o.big?15:11)*(el<.05?1.3:1);pstar(c,x,y,R+2,R*.5+2,9,o.rot,'#0a0614');pstar(c,x,y,R,R*.5,9,o.rot,o.col)}
- const s=popSpr(o.txt,o.sl),z=el<.06?2:1,w=s.width*z,h=s.height*z;c.globalAlpha=Math.min(1,o.life/o.max*3);
+ if(el<.22){const R=(o.big?8:6)*(el<.05?1.25:1);pstar(c,x,y,R+2,R*.5+2,9,o.rot,'#0a0614');pstar(c,x,y,R,R*.5,9,o.rot,o.col)}
+ const s=popSpr(o.txt,o.sl),z=el<.06?1.3:1,w=s.lw*z,h=s.lh*z;c.globalAlpha=Math.min(1,o.life/o.max*3);
  const dx=Math.max(1,Math.min(CW-w-1,Math.round(x-w/2)));c.drawImage(s,dx,Math.round(y-h/2),w,h);c.globalAlpha=1}
 // boss-kill punch-in: redraw the finished world scaled up around the boss
 const ZC=document.createElement('canvas');
@@ -1133,12 +1137,12 @@ function draw(){
  // impact frames
  for(const o of FX.imp)drawImpact(c,o);
  // floating text
- for(const o of G.texts){if(o.pop){drawPop(c,o);continue}const f=1-o.life/o.max,[sx,sy]=S(o.x,o.y);c.globalAlpha=Math.min(1,o.life/o.max*2);ptext(c,o.txt,sx,sy-f*TS*.8-(o.big&&f<.12?2:0),o.col)}
+ for(const o of G.texts){if(o.pop){drawPop(c,o);continue}const f=1-o.life/o.max,[sx,sy]=S(o.x,o.y);c.globalAlpha=Math.min(1,o.life/o.max*2);ptext(c,o.txt,sx,sy-f*TS*.8-(o.big&&f<.12?2:0),o.col,5)}
  c.globalAlpha=1;
  if(FX.zoom&&!RM)zoomWorld(c);
  // boss bar
  const boss=G.enemies.find(e=>e.def.boss);
- if(boss){const w=CW-24,x=12,y=4,f=Math.max(0,boss.hp/boss.max);c.fillStyle='#0a0614';c.fillRect(x-2,y-2,w+4,13);c.fillStyle='#3a1020';c.fillRect(x,y,w,9);c.fillStyle='#ff3d6e';c.fillRect(x,y,Math.ceil(w*f),9);c.fillStyle='#ff8fa3';c.fillRect(x,y,Math.ceil(w*f),2);ptext(c,(boss.name||EN.boss.name).toUpperCase(),CW/2,y+5,'#ffffff')}
+ if(boss){const w=CW-24,x=12,y=4,f=Math.max(0,boss.hp/boss.max);c.fillStyle='#0a0614';c.fillRect(x-2,y-2,w+4,13);c.fillStyle='#3a1020';c.fillRect(x,y,w,9);c.fillStyle='#ff3d6e';c.fillRect(x,y,Math.ceil(w*f),9);c.fillStyle='#ff8fa3';c.fillRect(x,y,Math.ceil(w*f),2);ptext(c,(boss.name||EN.boss.name).toUpperCase(),CW/2,y+5,'#ffffff',6)}
  if(G.flash>0){c.fillStyle=hexA(G.flashCol||'#ffffff',G.flash*.8);c.fillRect(0,0,CW,CH);if(G.flash<.02)G.flashCol=null}
  if(G.hurt>0&&Math.floor(t*12)%2){c.fillStyle='#ff3d6e';c.fillRect(0,0,CW,2);c.fillRect(0,CH-2,CW,2);c.fillRect(0,0,2,CH);c.fillRect(CW-2,0,2,CH)}
  if(FX.inv>0){c.globalCompositeOperation='difference';c.fillStyle='#ffffff';c.fillRect(0,0,CW,CH);c.globalCompositeOperation='source-over'}
@@ -1195,12 +1199,12 @@ function refreshUp(){
  const showT=!(D.eco||D.aura||D.summon),uT=$('#uT');uT.style.display=showT?'':'none';if(uT.dataset.m!==String(t.mode)){uT.dataset.m=t.mode;uT.innerHTML=ic('target')+TARG[t.mode]}
  if(!$('#uSell').dataset.sure)$('#uSell').textContent='Sell +'+Math.floor(t.spent*.7);
  const ups=upsFor(t.k),g=$('#ug'),P=UPS[t.k].path,ch=pathOf(t);
- if(g.dataset.k!==t.k+'|'+t.id){g.dataset.k=t.k+'|'+t.id;g.innerHTML='';for(const u of ups){const b=document.createElement('button');b.className='ub'+(P.includes(u)?' path':'');if(P.includes(u))b.style.gridColumn=u===P[0]?'1 / span 2':'span 2';b.dataset.u=u;b.innerHTML=`${ic(UPG[u].e)}<span class="n">${UPG[u].n}</span><span class="pc"><span class="p"></span><span class="c"></span></span>`;b.onclick=()=>{const T=ui.sel;
+ if(g.dataset.k!==t.k+'|'+t.id){g.dataset.k=t.k+'|'+t.id;g.innerHTML='';for(const u of ups){const b=document.createElement('button');b.className='ub'+(P.includes(u)?' path':'');if(P.includes(u))b.style.gridColumn=u===P[0]?'1 / span 2':'span 2';b.dataset.u=u;b.innerHTML=`${ic(UG(t.k,u).e)}<span class="n">${UG(t.k,u).n}</span><span class="pc"><span class="p"></span><span class="c"></span></span>`;b.onclick=()=>{const T=ui.sel;
   if(isPath(T.k,u)){const c0=pathOf(T),o=UPS[T.k].path.find(x=>x!==u);
-   if(c0&&c0!==u){tip(`This tower picked <b>${UPG[c0].n}</b>. Sell it and build a new one to try <b>${UPG[u].n}</b>.`);sfx('no');return}
-   if(!c0&&G.gold>=upCost(T,u)&&b.dataset.sure!=='1'){for(const x of g.children)delete x.dataset.sure;b.dataset.sure='1';tip(`Pick <b>${UPG[u].n}</b>? ${UPG[u].d} Locks <b>${UPG[o].n}</b>. Tap again!`,6000);return}}
+   if(c0&&c0!==u){tip(`This tower picked <b>${UG(t.k,c0).n}</b>. Sell it and build a new one to try <b>${UG(t.k,u).n}</b>.`);sfx('no');return}
+   if(!c0&&G.gold>=upCost(T,u)&&b.dataset.sure!=='1'){for(const x of g.children)delete x.dataset.sure;b.dataset.sure='1';tip(`Pick <b>${UG(t.k,u).n}</b>? ${UG(t.k,u).d} Locks <b>${UG(t.k,o).n}</b>. Tap again!`,6000);return}}
   delete b.dataset.sure;
-  if(upgrade(ui.sel,u)){tip(`${ic(UPG[u].e,1)} <b>${UPG[u].n}</b>: ${UPG[u].d}`,2500)}else if(lvl(ui.sel,u)<upMax(u))tip(`Need ${upCost(ui.sel,u)} ${ic('coin',1)} for <b>${UPG[u].n}</b>: ${UPG[u].d}`);refreshUp();refreshBar()};g.appendChild(b)}}
+  if(upgrade(ui.sel,u)){tip(`${ic(UG(t.k,u).e,1)} <b>${UG(t.k,u).n}</b>: ${UG(t.k,u).d}`,2500)}else if(lvl(ui.sel,u)<upMax(u))tip(`Need ${upCost(ui.sel,u)} ${ic('coin',1)} for <b>${UG(t.k,u).n}</b>: ${UG(t.k,u).d}`);refreshUp();refreshBar()};g.appendChild(b)}}
  for(const b of g.children){const u=b.dataset.u,L=lvl(t,u),mx=upMax(u),maxed=L>=mx,p=b.querySelector('.p');if(p.dataset.l!==L+'/'+mx){p.dataset.l=L+'/'+mx;p.innerHTML='<i class="on"></i>'.repeat(L)+'<i></i>'.repeat(mx-L)}
   const lk=P.includes(u)&&ch&&ch!==u,c=lk?'LOCKED':maxed?'MAX':String(upCost(t,u));const ce=b.querySelector('.c');if(ce.textContent!==c)ce.textContent=c;b.classList.toggle('max',maxed);b.classList.toggle('lockd',!!lk);b.classList.toggle('chosen',P.includes(u)&&ch===u);b.classList.toggle('poor',!lk&&!maxed&&G.gold<upCost(t,u))}
 }
