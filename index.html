@@ -167,6 +167,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 .chap b{display:block;font-family:var(--px);font-weight:400;font-size:9px;line-height:1.5;color:#fff}
 .chap small{display:block;color:var(--dim);font-size:12px;line-height:1.3}
 .chap.done{opacity:.55}
+#wInfo.done{opacity:1}#wInfo.done b{color:#b7f5c8}
 .chap.cur{background:#2a1d66;box-shadow:inset 0 0 0 2px #b98cff}
 .chap.lockc b{color:var(--dim)}
 .chap.lockc .ic{opacity:.6}
@@ -176,7 +177,18 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 #cdSeg button{padding:9px 2px;gap:6px}
 #cdSeg span{display:flex;align-items:center;gap:3px;color:#ffd0da}
 #campBody p{margin:6px 0}
-#cdInfo{font-size:13px;min-height:2.9em}
+#cdInfo{font-size:13px;line-height:1.35;min-height:2.7em;margin:0 0 2px !important}
+.wmap{position:relative;margin:10px 0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wmap canvas{display:block;width:100%;height:auto;outline:2px solid #2a2160;outline-offset:0}
+.wl{position:absolute;font-family:var(--px);font-size:8px;line-height:1;color:#fff;white-space:nowrap;padding:3px 2px;text-shadow:-1px 0 #0a0614,1px 0 #0a0614,0 -1px #0a0614,0 1px #0a0614,1px 1px #0a0614,-1px -1px #0a0614,1px -1px #0a0614,-1px 1px #0a0614,0 2px #0a0614}
+.wl b{color:var(--gold);font-weight:400;margin-right:5px}
+.wl.lockc{color:#c9c0f0}
+.wl.sel{color:#F0E442}
+#wInfo{margin:0 0 4px;text-align:left}
+.crow{display:flex;gap:8px;margin:10px 0 0}.crow .big{margin:0;flex:1;min-width:0;font-size:11px;white-space:nowrap;gap:10px;padding-left:6px;padding-right:6px}.crow #cBack{flex:none;width:64px;padding-left:0;padding-right:0}
+#cNew{margin:8px 0 0;padding:9px 12px;font-size:9px;gap:9px}
+@media (orientation:landscape) and (max-height:560px){#oCamp .card{width:auto;max-width:calc(96vw - 8px);display:grid;grid-template-columns:auto minmax(230px,300px);column-gap:16px;align-content:center}#oCamp .card>*{grid-column:2}#oCamp .wmap{grid-column:1;grid-row:1/span 4;margin:0;align-self:center;height:min(calc(92vh - 64px),330px);aspect-ratio:160/128}#oCamp .wmap canvas{height:100%}#oCamp h2{margin-top:0}}
+#oCamp h2{margin-bottom:10px}#oCamp .cstat{margin:0 0 4px}#oCamp #cdSeg{margin:0 0 6px}
 .cname{font-family:var(--px);font-size:11px;color:var(--gold) !important;line-height:1.6;text-shadow:0 2px 0 var(--ol)}
 .ctw{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}
 .ctw span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink);width:60px;line-height:1.2}
@@ -233,7 +245,9 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
  <div class="ov" id="oCamp"><div class="card">
   <h2><i class="ic i-flag"></i>Campaign</h2>
   <div id="campBody"></div>
-  <button class="big alt" data-back><i class="ic i-back"></i>Back</button>
+  <div class="wmap" id="wmap"><canvas id="wmCv" width="160" height="128"></canvas></div>
+  <div class="chap" id="wInfo"></div>
+  <div id="campBtns"></div>
  </div></div>
 
  <div class="ov" id="oChap"><div class="card">
@@ -1689,15 +1703,140 @@ function gameOver(){
 let CS=ls.get('sg.camp',null),campPick=1,campSure=0,chapGo=null,chapAlt=null;
 const saveCS=()=>ls.set('sg.camp',CS);
 function contWhat(){const camp=!!(CS&&!CS.done),free=!!ls.get('sg.save2',null);if(camp&&(ls.get('sg.last','')==='camp'||!free))return 'camp';return free?'free':null}
-function openCamp(){campSure=0;renderCamp();openOv('oCamp')}
+// ---------------- campaign world map ----------------
+// Each chapter is a region painted with the ground, road colours and decorations of its own level.
+const WM={W:160,H:128,T:8,sel:0,walk:null,run:0,bg:null,key:'',
+ N:[[28,114],[126,96],[32,77],[128,58],[34,39],[120,21]],
+ P:[[6,136],[28,114],[76,120],[126,96],[84,89],[32,77],[78,69],[128,58],[86,49],[34,39],[74,28],[120,21]],
+ river:[[64,55],[55,66],[61,77],[52,88],[57,99]]};
+function wmSetup(){if(WM.pts)return;const {W,H,T,N,P}=WM,cols=W/T,rows=H/T;
+ // road: a smooth curve through every chapter; leg k ends at chapter k
+ const pts=[];for(let s=0;s<P.length-1;s++){const p0=P[Math.max(0,s-1)],p1=P[s],p2=P[s+1],p3=P[Math.min(P.length-1,s+2)];
+  for(let k=0;k<12;k++){const t=k/12,t2=t*t,t3=t2*t,f=(a,b,c,d)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);pts.push({x:f(p0[0],p1[0],p2[0],p3[0]),y:f(p0[1],p1[1],p2[1],p3[1]),leg:Math.ceil(s/2)})}}
+ const L=P[P.length-1];pts.push({x:L[0],y:L[1],leg:N.length});WM.pts=pts;
+ // regions: nearest chapter, with wavy borders
+ const reg=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=i*T+T/2,y=j*T+T/2,n=Math.sin(x*.19+y*.11)*5+Math.sin(y*.23-x*.07+1)*4;let b=0,bd=1e9;
+  N.forEach(([nx,ny],k)=>{const d=Math.hypot(x-nx,(y-ny)*1.3)+n*(k%2?1:-1);if(d<bd){bd=d;b=k}});reg.push(b)}
+ // tidy the borders: a tile mostly surrounded by another chapter joins it
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const q=j*cols+i,nb=[[i-1,j],[i+1,j],[i,j-1],[i,j+1]].filter(([a,b])=>a>=0&&b>=0&&a<cols&&b<rows).map(([a,b])=>reg[b*cols+a]),o=nb.find(r=>r!==reg[q]&&nb.filter(x=>x===r).length>=3);
+  if(o!==undefined&&!N.some(([nx,ny])=>Math.floor(nx/T)===i&&Math.floor(ny/T)===j))reg[q]=o}
+ WM.reg=reg;WM.rp=N.map((_,k)=>{const p=new Path2D();reg.forEach((r,q)=>{if(r===k)p.rect(q%cols*T,Math.floor(q/cols)*T,T,T)});return p});
+ const dT=(x,y)=>Math.min(...pts.map(p=>Math.hypot(p.x-x,p.y-y))),dN=(x,y)=>Math.min(...N.map(([a,b])=>Math.hypot(a-x,b-y)));
+ // free spots in each region, away from the road and the chapter stops
+ WM.free=N.map(()=>[]);WM.deco=[];
+ reg.forEach((k,q)=>{const x=q%cols*T+T/2+(hash(q*3+1)-.5)*4,y=Math.floor(q/cols)*T+T/2+(hash(q*5+2)-.5)*4,ok=dT(x,y)>7&&dN(x,y)>13&&x>4&&x<W-4&&y>6&&y<H-3;
+  if(!ok)return;WM.free[k].push([x,y]);if(hash(q*7+3)<.2&&!(k===2&&WM.river.some(([a,b])=>Math.hypot(a-x,b-y)<8)))WM.deco.push({x,y,k,kind:hash(q*11+4)<.68?0:1})});
+ WM.deco.sort((a,b)=>a.y-b.y);
+ const pick=(k,n,s)=>WM.free[k].slice().sort((a,b)=>hash(a[0]*7+a[1]*13+s)-hash(b[0]*7+b[1]*13+s)).slice(0,n),far=(k,m)=>WM.free[k].filter(([x,y])=>x>m&&x<W-m&&y>m&&y<H-m).sort((a,b)=>dT(b[0],b[1])-dT(a[0],a[1]))[0]||N[k];
+ WM.ff=pick(0,7,1);WM.emb=pick(5,9,2);WM.sw=far(4,12);WM.batC=far(3,18);
+ const R=rng(99);WM.cracks=pick(3,3,3).map(([x,y])=>{const l=[[x,y]];let a=R()*6.28;for(let i=0;i<4;i++){a+=(R()-.5)*1.6;const [px,py]=l[l.length-1];l.push([px+Math.cos(a)*3.2,py+Math.sin(a)*2.4])}return l});
+ const bb=WM.free[1];WM.fogB=bb.length?[Math.min(...bb.map(p=>p[0])),Math.min(...bb.map(p=>p[1])),Math.max(...bb.map(p=>p[0])),Math.max(...bb.map(p=>p[1]))]:[90,90,150,130];
+}
+const wmLine=l=>{const p=new Path2D();p.moveTo(l[0][0],l[0][1]);for(let i=1;i<l.length-1;i++){const mx=(l[i][0]+l[i+1][0])/2,my=(l[i][1]+l[i+1][1])/2;p.quadraticCurveTo(l[i][0],l[i][1],mx,my)}const e=l[l.length-1];p.lineTo(e[0],e[1]);return p};
+function wmStates(){const act=!!(CS&&!CS.done);return CAMP.map((C,i)=>act?(i<CS.ch?'done':i===CS.ch?'cur':'lockc'):(i?'lockc':'cur'))}
+function wmBake(cv2,q,st){wmSetup();
+ const c=cv2.getContext('2d'),{W,H,T}=WM,cols=W/T,rows=H/T,INK='#0a0614',R=rng(7),M=k=>MAPS[CAMP[k].map],reg=WM.reg;
+ c.setTransform(q,0,0,q,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);
+ // ground: small rounded slabs like the level's own tiles, in each chapter's colours
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const m=M(reg[j*cols+i]),x0=i*T,y0=j*T,g=mix(m.g1,m.edge,.13),base=(i+j)%2?g:mix(g,'#ffffff',.035),gi=.35,tw=T-2*gi,r=1.5;
+  c.fillStyle=mix(g,INK,.55);c.fillRect(x0,y0,T,T);
+  c.save();c.beginPath();rrect(c,x0+gi,y0+gi,tw,tw,[r,r,r,r]);c.clip();
+  c.fillStyle=mix(base,'#ffffff',.13);c.fillRect(x0,y0,T,T);
+  c.fillStyle=mix(base,'#1a0c40',.42);c.beginPath();rrect(c,x0+gi+.5,y0+gi+.5,tw,tw,[r,r,r,r]);c.fill();
+  const gr=c.createLinearGradient(0,y0+gi,0,y0+T-gi);gr.addColorStop(0,mix(base,'#ffffff',.05));gr.addColorStop(1,mix(base,INK,.08));
+  c.fillStyle=gr;c.beginPath();rrect(c,x0+gi+.45,y0+gi+.45,tw-.9,tw-.9,[1.1,1.1,1.1,1.1]);c.fill();
+  for(let n=0;n<2;n++){c.fillStyle=hexA(m.edge,.08+R()*.12);c.beginPath();c.arc(x0+1.6+R()*4.8,y0+1.6+R()*4.8,.35,0,6.2832);c.fill()}
+  if(R()<.3){const tx=x0+2+R()*4,ty=y0+4+R()*3;c.strokeStyle=hexA(m.edge,.3);c.lineWidth=.45;c.lineCap='round';c.beginPath();
+   for(const [bx,h,lean] of [[-.8,1.2,-.4],[0,1.8,.15],[.8,1.4,.5]]){c.moveTo(tx+bx,ty);c.quadraticCurveTo(tx+bx,ty-h*.6,tx+bx+lean,ty-h)}c.stroke()}
+  c.restore()}
+ // borders between chapters: an ink seam
+ c.strokeStyle=INK;c.lineWidth=1.3;c.lineCap='square';c.beginPath();
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=reg[j*cols+i];if(i<cols-1&&reg[j*cols+i+1]!==k){c.moveTo((i+1)*T,j*T);c.lineTo((i+1)*T,(j+1)*T)}if(j<rows-1&&reg[(j+1)*cols+i]!==k){c.moveTo(i*T,(j+1)*T);c.lineTo((i+1)*T,(j+1)*T)}}c.stroke();
+ // Twin Falls river and Ember Rift lava cracks
+ c.save();c.clip(WM.rp[2]);c.lineJoin=c.lineCap='round';const rv=wmLine(WM.river);
+ c.strokeStyle=INK;c.lineWidth=5.4;c.stroke(rv);c.strokeStyle='#1d5f80';c.lineWidth=3.8;c.stroke(rv);c.strokeStyle='#3aa9d0';c.lineWidth=2.4;c.stroke(rv);c.restore();
+ c.save();c.lineJoin=c.lineCap='round';for(const l of WM.cracks){const p=wmLine(l);c.strokeStyle=INK;c.lineWidth=2.2;c.stroke(p);c.strokeStyle='#6a1c08';c.lineWidth=1.2;c.stroke(p)}c.restore();
+ // decorations from each level
+ for(const d of WM.deco){const m=M(d.k),mi=CAMP[d.k].map;
+  if(d.kind===0){glow(c,d.x,d.y,8,m.deco,.4);shadow(c,d.x+.5,d.y+4.5,5,1.5,.7);spr(c,'deco0_'+mi,d.x,d.y)}
+  else{shadow(c,d.x+.5,d.y+4.5,5,1.5,.7);spr(c,'deco1',d.x,d.y+1);c.fillStyle=m.deco;c.fillRect(Math.round(d.x)+1,Math.round(d.y)-2,1,1)}}
+ // the road: ink, a neon edge and paving in each chapter's colours
+ const tp=new Path2D();WM.pts.forEach((p,i)=>i?tp.lineTo(p.x,p.y):tp.moveTo(p.x,p.y));
+ c.lineJoin=c.lineCap='round';c.strokeStyle=INK;c.lineWidth=6.6;c.stroke(tp);
+ for(let k=0;k<CAMP.length;k++){const m=M(k);c.save();c.clip(WM.rp[k]);
+  c.shadowColor=hexA(m.edge,.9);c.shadowBlur=2.5*q;c.strokeStyle=m.edge;c.lineWidth=4.8;c.stroke(tp);c.shadowBlur=0;
+  c.strokeStyle=mix(m.path,INK,.35);c.lineWidth=3.7;c.stroke(tp);
+  c.lineCap='butt';c.setLineDash([1.5,.6]);c.strokeStyle=m.path;c.lineWidth=3;c.stroke(tp);
+  c.setLineDash([1.5,.6]);c.lineDashOffset=0;c.strokeStyle=mix(m.path,'#ffffff',.12);c.lineWidth=1;c.stroke(tp);c.restore()}
+ // gold footprints on the road already travelled
+ const cur=Math.max(0,st.lastIndexOf('done')+1),fp=new Path2D();let on=0;
+ WM.pts.forEach(p=>{if(p.leg<=cur){on?fp.lineTo(p.x,p.y):fp.moveTo(p.x,p.y);on=1}});
+ c.save();c.lineCap='round';c.setLineDash([.01,3.2]);c.strokeStyle='#ffd96a';c.lineWidth=1.1;c.shadowColor='#ffd96a';c.shadowBlur=1.5*q;c.stroke(fp);c.restore();
+ // chapters you haven't reached sit in shadow
+ st.forEach((s,k)=>{if(s==='lockc'){c.fillStyle='rgba(8,5,22,.3)';c.fill(WM.rp[k])}});
+ const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.9);vg.addColorStop(0,'rgba(6,4,18,0)');vg.addColorStop(1,'rgba(6,4,18,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);
+}
+function wmHeroAt(){const w=WM.walk;if(!w)return null;const p=(performance.now()-w.t0)/1800;if(p<0)return {x:WM.N[w.i][0],y:WM.N[w.i][1],f:0};if(p>=1){WM.walk=null;return null}
+ const l=WM.pts.filter(q=>q.leg===w.i+1).concat([{x:WM.N[w.i+1][0],y:WM.N[w.i+1][1]}]);let tot=0;const d=[0];for(let i=1;i<l.length;i++){tot+=Math.hypot(l[i].x-l[i-1].x,l[i].y-l[i-1].y);d.push(tot)}
+ const e=p<.5?2*p*p:1-2*(1-p)*(1-p),s=e*tot;let i=1;while(i<l.length-1&&d[i]<s)i++;const f=(s-d[i-1])/Math.max(.001,d[i]-d[i-1]);
+ return {x:l[i-1].x+(l[i].x-l[i-1].x)*f,y:l[i-1].y+(l[i].y-l[i-1].y)*f,f:l[i].x<l[i-1].x?1:0,walk:1}}
+function wmDraw(){const cvs=$('#wmCv'),cw=cvs.clientWidth;if(!cw)return;wmSetup();
+ const q=Math.max(2,Math.min(8,Math.round(cw*(window.devicePixelRatio||1)/WM.W))),st=wmStates(),key=q+'|'+st.join(',');
+ if(cvs.width!==WM.W*q){cvs.width=WM.W*q;cvs.height=WM.H*q}
+ const rk=RK;RK=q;
+ if(!WM.bg||WM.key!==key){WM.bg=document.createElement('canvas');WM.bg.width=cvs.width;WM.bg.height=cvs.height;wmBake(WM.bg,q,st);WM.key=key}
+ const c=cvs.getContext('2d'),t=performance.now()/1000,INK='#0a0614';
+ c.setTransform(1,0,0,1,0,0);c.drawImage(WM.bg,0,0);c.setTransform(q,0,0,q,0,0);c.imageSmoothingEnabled=false;
+ // fireflies over the meadow
+ WM.ff.forEach(([x,y],n)=>{const a=Math.sin(t*2.2+n*1.7);if(a<0)return;const px=x+Math.sin(t*.7+n)*3,py=y+Math.cos(t*.9+n*2)*2;glow(c,px,py,3,'#fff7b0',a*.7);c.fillStyle='#fff7b0';c.fillRect(Math.round(px),Math.round(py),1,1)});
+ // drifting fog over the Unseen
+ {const [x0,y0,x1,y1]=WM.fogB;c.save();c.clip(WM.rp[1]);for(let n=0;n<4;n++){const w=x1-x0+40,x=x0-20+((t*3+n*41)%w),y=y0+hash(n+5)*(y1-y0),Y=y/.45;c.setTransform(q,0,0,q*.45,0,0);const g=c.createRadialGradient(x,Y,0,x,Y,14);
+  g.addColorStop(0,'rgba(216,206,255,.22)');g.addColorStop(1,'rgba(216,206,255,0)');c.fillStyle=g;c.fillRect(x-14,Y-14,28,28);c.setTransform(q,0,0,q,0,0)}c.restore()}
+ // river sparkle
+ c.save();c.clip(WM.rp[2]);c.lineCap='round';c.setLineDash([1.4,4.5]);c.lineDashOffset=-t*7;c.strokeStyle='rgba(200,248,255,.85)';c.lineWidth=.7;c.stroke(wmLine(WM.river));c.restore();
+ // glowing lava cracks
+ c.save();c.lineJoin=c.lineCap='round';WM.cracks.forEach((l,n)=>{const a=.55+.45*Math.sin(t*2+n*2);c.globalAlpha=a;c.shadowColor='#ff5a1a';c.shadowBlur=2.5*q;c.strokeStyle='#ffa24a';c.lineWidth=.8;c.stroke(wmLine(l))});c.restore();
+ // the void swirl
+ {const [x,y]=WM.sw;glow(c,x,y,7,'#7a7cff',.45+.15*Math.sin(t*2));for(let a=0;a<3;a++)for(let d=1;d<10;d++){const g=t*1.3+a*2.094+d*.5,r=d*.9;c.globalAlpha=1-d/11;c.fillStyle=d<4?'#ffffff':'#9a8cff';c.fillRect(Math.round(x+Math.cos(g)*r),Math.round(y+Math.sin(g)*r*.6),1,1)}c.globalAlpha=1}
+ // embers rising from the Throne
+ WM.emb.forEach(([x,y],n)=>{const k=(t*5+n*7.3)%14,a=1-k/14;c.globalAlpha=a;c.fillStyle=n%2?'#ff8fa3':'#ffd96a';c.fillRect(Math.round(x+Math.sin(t*1.5+n)*1.5),Math.round(y+4-k),1,1)});c.globalAlpha=1;
+ // chapter stops
+ const hero=wmHeroAt(),order=WM.N.map((p,k)=>k).sort((a,b)=>WM.N[a][1]-WM.N[b][1]);
+ for(const k of order){const [x,y]=WM.N[k],m=MAPS[CAMP[k].map],s=st[k];
+  shadow(c,x+.5,y+1.5,8,2.6,.8);
+  c.fillStyle=INK;c.beginPath();c.ellipse(x+.5,y+.8,7.4,3.4,0,0,6.2832);c.fill();
+  c.fillStyle=mix(m.path,'#ffffff',.1);c.beginPath();c.ellipse(x+.5,y+.3,6.3,2.6,0,0,6.2832);c.fill();
+  c.strokeStyle=m.edge;c.lineWidth=.6;c.stroke();
+  if(s==='cur'){const a=.55+.35*Math.sin(t*4);c.strokeStyle=hexA('#ffd96a',a);c.lineWidth=.9;c.beginPath();c.ellipse(x+.5,y+.3,8.6+Math.sin(t*4)*.6,3.9,0,0,6.2832);c.stroke();glow(c,x,y-5,11,'#ffd96a',.3)}
+  else if(k===WM.sel){c.save();c.setLineDash([1.2,1.2]);c.lineDashOffset=-t*3;c.strokeStyle='#ffffff';c.lineWidth=.7;c.beginPath();c.ellipse(x+.5,y+.3,8.6,3.9,0,0,6.2832);c.stroke();c.restore()}
+  const heroHere=s==='cur'&&!(hero&&hero.walk!==undefined)&&!(WM.walk);
+  if(s==='done')spr(c,'flag',x+3.5,y+1,.5,1);
+  else if(heroHere)spr(c,'hero'+(Math.floor(t*2)%2),x+.5,y+1+Math.round(Math.sin(t*3)*.5),.5,1);
+  else{const ty=CAMP[k].boss?CAMP[k].boss.type:'boss',fr=SPR[ty+(Math.floor(t*3+k)%2)]||SPR[ty+'0'],fly=ty==='bat'||ty==='ghost';
+   c.save();if(s==='lockc')c.globalAlpha=.88;spr(c,fr,x+.5,y+1-(fly?3+Math.round(Math.sin(t*3+k)):0),.5,1);c.restore()}}
+ if(hero){c.save();c.translate(Math.round(hero.x)+.5,0);if(hero.f)c.scale(-1,1);spr(c,'hero'+(Math.floor(t*6)%2),0,hero.y+1-Math.abs(Math.sin(t*10))*1,.5,1);c.restore();glow(c,hero.x,hero.y-5,9,'#ffd96a',.25)}
+ // bats circling over Ember Rift
+ {const [x,y]=WM.batC;for(let n=0;n<2;n++){const a=t*.9+n*3.14;spr(c,'bat'+(Math.floor(t*8+n)%2),x+Math.cos(a)*13,y-4+Math.sin(a*1.3)*5)}}
+ RK=rk}
+function wmLoop(){if(!$('#oCamp').classList.contains('on')){WM.run=0;return}wmDraw();requestAnimationFrame(wmLoop)}
+function wmStart(){if(!WM.run){WM.run=1;requestAnimationFrame(wmLoop)}}
+function wmLabels(){wmSetup();const st=wmStates(),box=$('#wmap');box.querySelectorAll('.wl').forEach(e=>e.remove());
+ WM.N.forEach(([x,y],k)=>{const e=document.createElement('div');e.className='wl '+st[k]+(k===WM.sel?' sel':'');e.dataset.i=k;e.innerHTML=`<b>${k+1}</b>${CAMP[k].n}`;
+  e.style.top=((y+4)/WM.H*100)+'%';if(x<WM.W/2)e.style.left=(Math.max(0,x-12)/WM.W*100)+'%';else e.style.right=(Math.max(0,WM.W-x-12)/WM.W*100)+'%';box.appendChild(e)});
+ const C=CAMP[WM.sel],s=st[WM.sel],I=$('#wInfo');I.className='chap '+s;
+ I.innerHTML=`<span class="no">${WM.sel+1}</span><div><b>${C.n}</b><small>${C.tag}${s==='done'?' · cleared!':s==='lockc'?` · guarded by ${C.boss?C.boss.name:'the Shadow Titan'}`:''}</small></div>${ic(s==='done'?'check':s==='cur'?'play':'lock')}`}
+$('#wmap').onclick=e=>{const l=e.target.closest('.wl');let k=l?+l.dataset.i:-1;
+ if(k<0){const r=$('#wmCv').getBoundingClientRect(),ax=(e.clientX-r.left)/r.width*WM.W,ay=(e.clientY-r.top)/r.height*WM.H;let bd=18;WM.N.forEach(([x,y],i)=>{const d=Math.hypot(x-ax,y-6-ay);if(d<bd){bd=d;k=i}})}
+ if(k>=0&&k!==WM.sel){WM.sel=k;wmLabels();sfx('pop')}};
+function openCamp(from){campSure=0;const act=!!(CS&&!CS.done);WM.sel=act?CS.ch:0;WM.walk=from!=null&&act&&CS.ch===from+1?{i:from,t0:performance.now()+450}:null;renderCamp();openOv('oCamp');wmStart()}
 function renderCamp(){
  const B=$('#campBody'),act=!!(CS&&!CS.done);let h='';
  if(act)h+=`<div class="cstat"><span>${ic(CAMPD[CS.cd].ic,1)}${CAMPD[CS.cd].n}</span><span>${ic('heart',1)}${CS.hearts}</span><span>${ic('hero0',1)}Lv ${heroLvl(CS.xp)}</span></div>`;
- else h+=`<p>Six chapters, each with a new problem to beat. Your hearts and your hero carry on from chapter to chapter!</p><div class="seg" id="cdSeg">${CAMPD.map((D,i)=>`<button data-i="${i}"${i===campPick?' class="on"':''}>${ic(D.ic)}${D.n}<span>${ic('heart',1)}${D.hearts}</span></button>`).join('')}</div><p id="cdInfo">${CAMPD[campPick].info}</p>`;
- h+='<div class="chaps">'+CAMP.map((C,i)=>{const st=act?(i<CS.ch?'done':i===CS.ch?'cur':'lockc'):(i?'lockc':'cur');return `<div class="chap ${st}"><span class="no">${i+1}</span><div><b>${C.n}</b><small>${C.tag}</small></div>${ic(st==='done'?'check':st==='cur'?'play':'lock')}</div>`}).join('')+'</div>';
- h+=act?`<button class="big" id="cCont">${ic('play')}Chapter ${CS.ch+1}</button><button class="big alt" id="cNew">${ic('restart')}${campSure?'Sure? Tap again':'New Campaign'}</button>`:`<button class="big" id="cStart">${ic('flag')}Start Campaign</button>`;
- B.innerHTML=h;
- if(act){$('#cCont').onclick=resumeCamp;$('#cNew').onclick=()=>{if(!campSure){campSure=1;renderCamp();return}campSure=0;CS=null;saveCS();ls.set('sg.campSave',null);renderCamp()}}
+ else h+=`<div class="seg" id="cdSeg">${CAMPD.map((D,i)=>`<button data-i="${i}"${i===campPick?' class="on"':''}>${ic(D.ic)}${D.n}<span>${ic('heart',1)}${D.hearts}</span></button>`).join('')}</div><p id="cdInfo">${CAMPD[campPick].info}</p>`;
+ B.innerHTML=h;wmLabels();
+ $('#campBtns').innerHTML=`<div class="crow"><button class="big alt" id="cBack" aria-label="Back">${ic('back')}</button>${act?`<button class="big" id="cCont">${ic('play')}Chapter ${CS.ch+1}</button>`:`<button class="big" id="cStart">${ic('flag')}Start Campaign</button>`}</div>${act?`<button class="big alt" id="cNew">${ic('restart')}${campSure?'Sure? Tap again':'New Campaign'}</button>`:''}`;
+ $('#cBack').onclick=backOv;
+ if(act){$('#cCont').onclick=resumeCamp;$('#cNew').onclick=()=>{if(!campSure){campSure=1;renderCamp();return}campSure=0;CS=null;saveCS();ls.set('sg.campSave',null);WM.sel=0;WM.walk=null;renderCamp()}}
  else{B.querySelectorAll('#cdSeg button').forEach(b=>b.onclick=()=>{campPick=+b.dataset.i;renderCamp()});$('#cStart').onclick=()=>{newCamp(campPick);startChapter()}}}
 function newCamp(cd){CS={v:1,cd,ch:0,hearts:CAMPD[cd].hearts,start:CAMPD[cd].hearts,xp:0,score0:0,seen:{},done:0};saveCS();ls.set('sg.campSave',null)}
 function startChapter(){const C=CAMP[CS.ch];ls.set('sg.campSave',null);ls.set('sg.last','camp');CS.hearts=CS.start;saveCS();
@@ -1719,7 +1858,7 @@ function chapterWon(){
  for(let k=0;k<6;k++)setTimeout(()=>G&&sparkle(Math.random()*COLS,Math.random()*ROWS,['#F0E442','#56B4E9','#CC79A7','#2fd3a0'][k%4],30),k*250);
  const lv=G.hero.lvl>L0?` It reached <b>level ${G.hero.lvl}!</b>`:'',stat=`<div class="cstat"><span>${ic('heart',1)}${G.lives}</span><span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${ic('star',1)}${G.score.toLocaleString()}</span></div>`;
  setTimeout(()=>{if(fin)chapCard(`${ic('crown')}You beat the campaign!`,`<p class="cname">The Crystal Spire is safe!</p><p>${CAMPD[CS.cd].n} campaign, ${G.lives} hearts left.</p>${stat}<p class="best">${bestMsg(rank)}</p>`,[ic('home')+'Title',toTitle],[ic('trophy')+'High Scores',()=>{toTitle();showScores();openOv('oScores')}]);
-  else chapCard(`${ic('crown')}Chapter ${i+1} cleared!`,`<p class="cname">${C.n}</p><p>${lost>0?`You lost ${lost} heart${lost>1?'s':''}.`:'No hearts lost!'} Your hero got ${G.hero.xp-x0} XP.${lv}</p>${stat}`,[ic('play')+'Chapter '+(i+2),startChapter],[ic('home')+'Title',toTitle])},1800)}
+  else chapCard(`${ic('crown')}Chapter ${i+1} cleared!`,`<p class="cname">${C.n}</p><p>${lost>0?`You lost ${lost} heart${lost>1?'s':''}.`:'No hearts lost!'} Your hero got ${G.hero.xp-x0} XP.${lv}</p>${stat}`,[ic('flag')+'Onward!',()=>{toTitle();openCamp(i)}],[ic('home')+'Title',toTitle])},1800)}
 function chapterLost(){
  G.over=true;const i=G.camp;CS.xp=G.hero.xp;ls.set('sg.campSave',null);sfx('lose');
  if(CS.cd===3){CS.done=1;saveCS();const rank=recordScore(false);
@@ -1774,7 +1913,7 @@ requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // test hooks
 window.__dc=drawCrystal;
-window.SG={get G(){return G},get CS(){return CS},set CS(v){CS=v},CAMP,newCamp,startChapter,resumeCamp,openCamp,heroXP,unlockAt,loadGame,snapshot,get FX(){return FX},pop,hitStop,impStar,debris,get MP(){return MP},TW,EN,MAPS,newGame,build,upgrade,callWave,step,stats,sell,ui,refreshPanel};
+window.SG={WM,wmDraw,get G(){return G},get CS(){return CS},set CS(v){CS=v},CAMP,newCamp,startChapter,resumeCamp,openCamp,heroXP,unlockAt,loadGame,snapshot,get FX(){return FX},pop,hitStop,impStar,debris,get MP(){return MP},TW,EN,MAPS,newGame,build,upgrade,callWave,step,stats,sell,ui,refreshPanel};
 </script>
 </body>
 </html>

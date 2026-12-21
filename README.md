@@ -22,6 +22,7 @@ A magic tower defense game for iPhone and iPad. Shadow monsters pour out of a po
   5. The Hive: splitters, healers and spawners
   6. Titan's Throne: every monster, then the Shadow Titan
 
+  The campaign screen is a world map: each chapter's land has the colours and look of its level, and your hero walks the road to the next one after every win.
   Hearts last the whole campaign: 60 on Easy, 40 on Normal, 20 on Hard. Run out and you play that chapter again. **Elite** gives you 20 hearts, tougher monsters and no retries.
 - **A hero:** the Spire Knight. Tap its button, then tap the map to move it. It fights, blocks the road, and levels up across the campaign with new powers (Shockwave, Rally, Hero's Eye, Blade Storm and Legend).
 - **5 Free Play maps:** Moonlit Meadow, Crystal Caves, Twin Falls, Ember Rift and Void Spiral, each harder than the last.
