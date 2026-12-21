@@ -1,5 +1,7 @@
 **[▶ Play Spire Guardians](https://jackbtyrrell.github.io/spire-guardians/)**
 
+**[🎬 Watch the trailer](https://jackbtyrrell.github.io/spire-guardians/videos/spire-guardians-tales.mp4)**
+
 # Spire Guardians
 
 A magic tower defense game for iPhone and iPad. Shadow monsters pour out of a portal and march toward the Crystal Spire. Build magic towers along the road to stop them!
