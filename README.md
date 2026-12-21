@@ -9,19 +9,31 @@ A magic tower defense game for iPhone and iPad. Shadow monsters pour out of a po
 - Tap a tower at the bottom, tap a spot on the map, then tap the same spot again to build it.
 - Tap a tower on the map to upgrade it. Every tower can get all of its upgrades.
 - Press ▶ to send the next wave. Sending a wave early gives bonus gold.
-- You have 20 lives and one second chance. Survive 30 waves and beat the Shadow Titan to win!
+- **Campaign:** six chapters, each with its own problem to beat. Your hearts and your hero carry on from chapter to chapter.
+- **Free Play:** pick a map. You have 20 lives and one second chance. Survive 30 waves and beat the Shadow Titan to win!
 
 ## What's in the game
 
-- **5 maps:** Moonlit Meadow, Crystal Caves, Twin Falls, Ember Rift and Void Spiral, each harder than the last.
-- **3 difficulties:** Easy, Normal and Hard. Harder modes give more points.
-- **12 towers:** you start with Magic Bolt and Lightning, and a new one unlocks every 2 waves.
+- **Campaign:** six chapters on their own maps:
+  1. The First Night: learn the basics
+  2. The Unseen: invisible monsters (you need towers that can see them)
+  3. Stampede: tough and fast monsters (slow them down)
+  4. Bat Storm: bats that fly around your towers (spread towers out, use range and Lightning)
+  5. The Hive: splitters, healers and spawners
+  6. Titan's Throne: every monster, then the Shadow Titan
+
+  Hearts last the whole campaign: 60 on Easy, 40 on Normal, 20 on Hard. Run out and you play that chapter again. **Elite** gives you 20 hearts, tougher monsters and no retries.
+- **A hero:** the Spire Knight. Tap its button, then tap the map to move it. It fights, blocks the road, and levels up across the campaign with new powers (Shockwave, Rally, Hero's Eye, Blade Storm and Legend).
+- **5 Free Play maps:** Moonlit Meadow, Crystal Caves, Twin Falls, Ember Rift and Void Spiral, each harder than the last.
+- **3 difficulties:** Easy, Normal and Hard. Harder modes give more points. On Normal and Hard, monsters adapt to the tower type that does most of the work.
+- **13 towers:** you start with Magic Bolt, Lightning and Fire, and a new one unlocks every 2 waves.
 
   | Tower | What it does |
   |---|---|
   | Magic Bolt | Fast magic zaps |
   | Lightning | Chains between monsters |
   | Fire | Exploding fireballs |
+  | Sniper | Shoots across the map, slowly; half its shots crit for 50× |
   | Ice | Slows, and freezes after 3 hits |
   | Gold Well | Extra gold every wave |
   | Poison Vine | Damage over time |
@@ -32,14 +44,13 @@ A magic tower defense game for iPhone and iPad. Shadow monsters pour out of a po
   | Rune Circle | Boosts nearby towers |
   | Summoner | Guardians that block the road |
 
-- **8 upgrades per tower:** range, speed, more shots, damage, exploding, bouncing, pierce and critical hits.
+- **Upgrades:** each tower picks one of two paths (like Exploding or Pierce). Max the path to unlock its **Legend** upgrade.
 - **Magic combos:**
   - Fire or Stone on a frozen monster: SHATTER
   - Lightning on a poisoned monster: SPREAD
   - Wind on a burning monster: FIRESTORM
   - Sun Beam on a cursed monster: ECLIPSE
 - **8 kinds of monsters** plus a final boss: Shadow Blob, Speedy Imp, Armor Brute, Ghost, Bat Swarm, Splitter, Healer, Invisible and the Shadow Titan.
-- **2 spells:** Meteor and Freeze.
 - **Also:** game speeds of 1×, 2× and 3×, sound effects with a mute button, a high score list, and auto-save between waves.
 
 ## Play it on a phone or iPad
