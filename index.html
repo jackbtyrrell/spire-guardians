@@ -230,7 +230,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <canvas id="titleArt" width="32" height="32"></canvas>
   <h1>Spire<br>Guardians</h1>
   <div id="credit">Made by Jack T</div>
-  <div id="ver">Version 16</div>
+  <div id="ver">Version 17</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tCamp"><i class="ic i-flag"></i>Campaign</button>
   <button class="big alt" id="tCont" style="display:none"><i class="ic i-resume"></i>Continue</button>
@@ -1716,14 +1716,20 @@ function contWhat(){const camp=!!(CS&&!CS.done),free=!!ls.get('sg.save2',null);i
 // ---------------- campaign world map ----------------
 // Each chapter is a region painted with the ground, road colours and decorations of its own level.
 const WM={W:160,H:128,T:8,sel:0,walk:null,run:0,bg:null,key:'',
- N:[[28,114],[126,96],[32,77],[128,58],[34,39],[120,21]],
- P:[[6,136],[28,114],[76,120],[126,96],[84,89],[32,77],[78,69],[128,58],[86,49],[34,39],[74,28],[120,21]],
- river:[[64,55],[55,66],[61,77],[52,88],[57,99]]};
-function wmSetup(){if(WM.pts)return;const {W,H,T,N,P}=WM,cols=W/T,rows=H/T;
+ // the road spirals around the land to Titan's Throne in the middle
+ N:[[20,103],[106,113],[140,73],[114,24],[32,30],[77,63]],
+ // road control points; a number is that chapter's stop
+ P:[[-8,118],0,[44,124],[78,125],1,[136,116],[152,94],2,[150,48],3,[82,11],[56,14],4,[13,50],[29,79],[56,87],5],
+ river:[[168,96],[147,89],[128,97],[110,90],[95,99]]};
+// a smooth curve through points, with n samples per span
+function wmSpline(P,n){const o=[];for(let s=0;s<P.length-1;s++){const p0=P[Math.max(0,s-1)],p1=P[s],p2=P[s+1],p3=P[Math.min(P.length-1,s+2)];
+ for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=(a,b,c,d)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);o.push({x:f(p0[0],p1[0],p2[0],p3[0]),y:f(p0[1],p1[1],p2[1],p3[1]),s})}}
+ const L=P[P.length-1];o.push({x:L[0],y:L[1],s:P.length-1});return o}
+function wmSetup(){if(WM.pts)return;const {W,H,T,N}=WM,cols=W/T,rows=H/T;
  // road: a smooth curve through every chapter; leg k ends at chapter k
- const pts=[];for(let s=0;s<P.length-1;s++){const p0=P[Math.max(0,s-1)],p1=P[s],p2=P[s+1],p3=P[Math.min(P.length-1,s+2)];
-  for(let k=0;k<12;k++){const t=k/12,t2=t*t,t3=t2*t,f=(a,b,c,d)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);pts.push({x:f(p0[0],p1[0],p2[0],p3[0]),y:f(p0[1],p1[1],p2[1],p3[1]),leg:Math.ceil(s/2)})}}
- const L=P[P.length-1];pts.push({x:L[0],y:L[1],leg:N.length});WM.pts=pts;
+ const CP=WM.P.map(p=>typeof p==='number'?N[p]:p),legAt=[];let nn=0;WM.P.forEach(p=>{if(typeof p==='number')nn++;legAt.push(nn)});
+ const pts=wmSpline(CP,10).map(p=>({x:p.x,y:p.y,leg:p.s>=CP.length-1?N.length:legAt[p.s]}));WM.pts=pts;
+ WM.rv=wmSpline(WM.river,8);
  // regions: nearest chapter, with wavy borders
  const reg=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=i*T+T/2,y=j*T+T/2,n=Math.sin(x*.19+y*.11)*5+Math.sin(y*.23-x*.07+1)*4;let b=0,bd=1e9;
   N.forEach(([nx,ny],k)=>{const d=Math.hypot(x-nx,(y-ny)*1.3)+n*(k%2?1:-1);if(d<bd){bd=d;b=k}});reg.push(b)}
@@ -1735,13 +1741,14 @@ function wmSetup(){if(WM.pts)return;const {W,H,T,N,P}=WM,cols=W/T,rows=H/T;
  // free spots in each region, away from the road and the chapter stops
  WM.free=N.map(()=>[]);WM.deco=[];
  reg.forEach((k,q)=>{const x=q%cols*T+T/2+(hash(q*3+1)-.5)*4,y=Math.floor(q/cols)*T+T/2+(hash(q*5+2)-.5)*4,ok=dT(x,y)>7&&dN(x,y)>13&&x>4&&x<W-4&&y>6&&y<H-3;
-  if(!ok)return;WM.free[k].push([x,y]);if(hash(q*7+3)<.2&&!(k===2&&WM.river.some(([a,b])=>Math.hypot(a-x,b-y)<8)))WM.deco.push({x,y,k,kind:hash(q*11+4)<.68?0:1})});
+  if(!ok)return;WM.free[k].push([x,y]);if(hash(q*7+3)<.2&&!WM.rv.some(p=>Math.hypot(p.x-x,p.y-y)<6))WM.deco.push({x,y,k,kind:hash(q*11+4)<.68?0:1})});
  WM.deco.sort((a,b)=>a.y-b.y);
  const pick=(k,n,s)=>WM.free[k].slice().sort((a,b)=>hash(a[0]*7+a[1]*13+s)-hash(b[0]*7+b[1]*13+s)).slice(0,n),far=(k,m)=>WM.free[k].filter(([x,y])=>x>m&&x<W-m&&y>m&&y<H-m).sort((a,b)=>dT(b[0],b[1])-dT(a[0],a[1]))[0]||N[k];
  WM.ff=pick(0,7,1);WM.emb=pick(5,9,2);WM.sw=far(4,12);WM.batC=far(3,18);
  const R=rng(99);WM.cracks=pick(3,3,3).map(([x,y])=>{const l=[[x,y]];let a=R()*6.28;for(let i=0;i<4;i++){a+=(R()-.5)*1.6;const [px,py]=l[l.length-1];l.push([px+Math.cos(a)*3.2,py+Math.sin(a)*2.4])}return l});
  const bb=WM.free[1];WM.fogB=bb.length?[Math.min(...bb.map(p=>p[0])),Math.min(...bb.map(p=>p[1])),Math.max(...bb.map(p=>p[0])),Math.max(...bb.map(p=>p[1]))]:[90,90,150,130];
 }
+const wmPoly=l=>{const p=new Path2D();l.forEach((q,i)=>i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y));return p};
 const wmLine=l=>{const p=new Path2D();p.moveTo(l[0][0],l[0][1]);for(let i=1;i<l.length-1;i++){const mx=(l[i][0]+l[i+1][0])/2,my=(l[i][1]+l[i+1][1])/2;p.quadraticCurveTo(l[i][0],l[i][1],mx,my)}const e=l[l.length-1];p.lineTo(e[0],e[1]);return p};
 function wmStates(){const act=!!(CS&&!CS.done);return CAMP.map((C,i)=>act?(i<CS.ch?'done':i===CS.ch?'cur':'lockc'):(i?'lockc':'cur'))}
 function wmBake(cv2,q,st){wmSetup();
@@ -1763,7 +1770,7 @@ function wmBake(cv2,q,st){wmSetup();
  c.strokeStyle=INK;c.lineWidth=1.3;c.lineCap='square';c.beginPath();
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=reg[j*cols+i];if(i<cols-1&&reg[j*cols+i+1]!==k){c.moveTo((i+1)*T,j*T);c.lineTo((i+1)*T,(j+1)*T)}if(j<rows-1&&reg[(j+1)*cols+i]!==k){c.moveTo(i*T,(j+1)*T);c.lineTo((i+1)*T,(j+1)*T)}}c.stroke();
  // Twin Falls river and Ember Rift lava cracks
- c.save();c.clip(WM.rp[2]);c.lineJoin=c.lineCap='round';const rv=wmLine(WM.river);
+ c.save();c.clip(WM.rp[2]);c.lineJoin=c.lineCap='round';const rv=wmPoly(WM.rv);
  c.strokeStyle=INK;c.lineWidth=5.4;c.stroke(rv);c.strokeStyle='#1d5f80';c.lineWidth=3.8;c.stroke(rv);c.strokeStyle='#3aa9d0';c.lineWidth=2.4;c.stroke(rv);c.restore();
  c.save();c.lineJoin=c.lineCap='round';for(const l of WM.cracks){const p=wmLine(l);c.strokeStyle=INK;c.lineWidth=2.2;c.stroke(p);c.strokeStyle='#6a1c08';c.lineWidth=1.2;c.stroke(p)}c.restore();
  // decorations from each level
@@ -1778,6 +1785,13 @@ function wmBake(cv2,q,st){wmSetup();
   c.strokeStyle=mix(m.path,INK,.35);c.lineWidth=3.7;c.stroke(tp);
   c.lineCap='butt';c.setLineDash([1.5,.6]);c.strokeStyle=m.path;c.lineWidth=3;c.stroke(tp);
   c.setLineDash([1.5,.6]);c.lineDashOffset=0;c.strokeStyle=mix(m.path,'#ffffff',.12);c.lineWidth=1;c.stroke(tp);c.restore()}
+ // bridges where the road crosses the river
+ {let last=-9;WM.pts.forEach((p,i)=>{if(i<1||i>=WM.pts.length-1||i-last<4||!WM.rv.some(r=>Math.hypot(r.x-p.x,r.y-p.y)<1.6))return;last=i;
+  const a=Math.atan2(WM.pts[i+1].y-WM.pts[i-1].y,WM.pts[i+1].x-WM.pts[i-1].x),ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux;
+  c.save();c.lineCap='round';for(const sd of [-1,1]){const ox=p.x+nx*3.3*sd,oy=p.y+ny*3.3*sd;
+   for(const [w,col] of [[2.2,INK],[1.1,'#b07a3e']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(ox-ux*5,oy-uy*5);c.lineTo(ox+ux*5,oy+uy*5);c.stroke()}
+   for(const e of [-5,5]){c.fillStyle=INK;c.beginPath();c.arc(ox+ux*e,oy+uy*e,1.2,0,6.2832);c.fill();c.fillStyle='#d9a45f';c.beginPath();c.arc(ox+ux*e,oy+uy*e,.6,0,6.2832);c.fill()}}
+  c.restore()})}
  // gold footprints on the road already travelled
  const cur=Math.max(0,st.lastIndexOf('done')+1),fp=new Path2D();let on=0;
  WM.pts.forEach(p=>{if(p.leg<=cur){on?fp.lineTo(p.x,p.y):fp.moveTo(p.x,p.y);on=1}});
@@ -1803,7 +1817,7 @@ function wmDraw(){const cvs=$('#wmCv'),cw=cvs.clientWidth;if(!cw)return;wmSetup(
  {const [x0,y0,x1,y1]=WM.fogB;c.save();c.clip(WM.rp[1]);for(let n=0;n<4;n++){const w=x1-x0+40,x=x0-20+((t*3+n*41)%w),y=y0+hash(n+5)*(y1-y0),Y=y/.45;c.setTransform(q,0,0,q*.45,0,0);const g=c.createRadialGradient(x,Y,0,x,Y,14);
   g.addColorStop(0,'rgba(216,206,255,.22)');g.addColorStop(1,'rgba(216,206,255,0)');c.fillStyle=g;c.fillRect(x-14,Y-14,28,28);c.setTransform(q,0,0,q,0,0)}c.restore()}
  // river sparkle
- c.save();c.clip(WM.rp[2]);c.lineCap='round';c.setLineDash([1.4,4.5]);c.lineDashOffset=-t*7;c.strokeStyle='rgba(200,248,255,.85)';c.lineWidth=.7;c.stroke(wmLine(WM.river));c.restore();
+ c.save();c.clip(WM.rp[2]);c.lineCap='round';c.setLineDash([1.4,4.5]);c.lineDashOffset=-t*7;c.strokeStyle='rgba(200,248,255,.85)';c.lineWidth=.7;c.stroke(wmPoly(WM.rv));c.restore();
  // glowing lava cracks
  c.save();c.lineJoin=c.lineCap='round';WM.cracks.forEach((l,n)=>{const a=.55+.45*Math.sin(t*2+n*2);c.globalAlpha=a;c.shadowColor='#ff5a1a';c.shadowBlur=2.5*q;c.strokeStyle='#ffa24a';c.lineWidth=.8;c.stroke(wmLine(l))});c.restore();
  // the void swirl
@@ -1832,7 +1846,7 @@ function wmLoop(){if(!$('#oCamp').classList.contains('on')){WM.run=0;return}wmDr
 function wmStart(){if(!WM.run){WM.run=1;requestAnimationFrame(wmLoop)}}
 function wmLabels(){wmSetup();const st=wmStates(),box=$('#wmap');box.querySelectorAll('.wl').forEach(e=>e.remove());
  WM.N.forEach(([x,y],k)=>{const e=document.createElement('div');e.className='wl '+st[k]+(k===WM.sel?' sel':'');e.dataset.i=k;e.innerHTML=`<b>${k+1}</b>${CAMP[k].n}`;
-  e.style.top=((y+4)/WM.H*100)+'%';if(x<WM.W/2)e.style.left=(Math.max(0,x-12)/WM.W*100)+'%';else e.style.right=(Math.max(0,WM.W-x-12)/WM.W*100)+'%';box.appendChild(e)});
+  e.style.top=((y+4)/WM.H*100)+'%';if(x<50)e.style.left=(Math.max(0,x-12)/WM.W*100)+'%';else if(x>110)e.style.right=(Math.max(0,WM.W-x-12)/WM.W*100)+'%';else{e.style.left=(x/WM.W*100)+'%';e.style.transform='translateX(-50%)'}box.appendChild(e)});
  const C=CAMP[WM.sel],s=st[WM.sel],I=$('#wInfo');I.className='chap '+s;
  I.innerHTML=`<span class="no">${WM.sel+1}</span><div><b>${C.n}</b><small>${s==='done'?'Cleared! Replay it to train your hero.':C.tag}${s==='done'?'':s==='lockc'?` · guarded by ${C.boss?C.boss.name:'the Shadow Titan'}`:''}</small></div>${ic(s==='done'?'check':s==='cur'?'play':'lock')}`}
 $('#wmap').onclick=e=>{const l=e.target.closest('.wl');let k=l?+l.dataset.i:-1;

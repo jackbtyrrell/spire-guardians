@@ -1,6 +1,6 @@
 // Offline support: always try the network first so updates show up,
 // and fall back to the saved copy when there is no connection.
-const CACHE = 'spire-guardians-v16';
+const CACHE = 'spire-guardians-v17';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
