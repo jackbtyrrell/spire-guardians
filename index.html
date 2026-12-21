@@ -233,7 +233,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <canvas id="titleArt" width="32" height="32"></canvas>
   <h1>Spire<br>Guardians</h1>
   <div id="credit">Made by Jack T</div>
-  <div id="ver">Version 18</div>
+  <div id="ver">Version 19</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tCamp"><i class="ic i-flag"></i>Campaign</button>
   <button class="big alt" id="tCont" style="display:none"><i class="ic i-resume"></i>Continue</button>
@@ -294,7 +294,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
    <li>Six chapters, each on its own map with its own problem to beat: invisible monsters, tough and fast monsters, bats that fly around your towers, splitters and healers, and then the Shadow Titan.</li>
    <li>Your <b>hearts</b> carry on from chapter to chapter: 60 on Easy, 40 on Normal, 20 on Hard. Lose them all and you play that chapter again. <b>Elite</b> gives you 20 hearts for the whole campaign and no retries!</li>
    <li><i class="ic i-heart x1"></i> Hearts you lose wait on the map at the chapter where you lost them (not on Elite). Replay that chapter without losing a heart to <b>win them back</b>. A replay uses your real hearts, so any you lose there wait there too. You can use every tower you have unlocked so far.</li>
-   <li><i class="ic i-hero0 x1"></i> Your hero, the <b>Spire Knight</b>, fights by your side. Tap its button next to your towers, then tap the map to move it. Standing on the road, it holds up one monster at a time (more as it levels up). It starts out weak. It levels up over the whole campaign, and you can replay cleared chapters to train it. It learns new powers: <b>Shockwave</b>, <b>Rally</b>, <b>Hero's Eye</b> (sees invisible monsters), <b>Blade Storm</b> and <b>Legend</b>.</li>
+   <li><i class="ic i-hero0 x1"></i> Your hero, the <b>Spire Knight</b>, fights by your side. Tap its button next to your towers, then tap the map to move it. Standing on the road, it holds up one monster at a time (more as it levels up). It starts out weak. It levels up over the whole campaign, and you can replay cleared chapters to train it. It learns new powers: <b>Shockwave</b>, <b>Rally</b>, <b>Hero's Eye</b> (sees invisible monsters) and <b>Blade Storm</b>. It looks tougher as it levels up, and at level 10 it turns into its golden <b>Final Form</b> and heals all the way.</li>
   </ul>
   <h3><i class="ic i-sparkle"></i>Magic Combos</h3>
   <ul>
@@ -503,7 +503,7 @@ const CAMPD=[{n:'Easy',d:0,hearts:60,ic:'easy',info:'60 hearts for the whole cam
  {n:'Elite',d:2,hearts:20,ic:'crown',elite:1,info:'20 hearts, the toughest monsters and <b>no retries</b>. Lose them all and the campaign is over!'}];
 // the hero walks where you tap, fights monsters close to it, and blocks the road when it stands on it
 const HERO={name:'Spire Knight',spd:2.4,r:1.3,hp:140,dmg:4,rate:1.25,re:10};
-const HPOW={2:{n:'Shockwave',d:'Every few seconds a blast stuns monsters close by.'},4:{n:'Rally',d:'Towers near the hero shoot 25% faster.'},6:{n:"Hero's Eye",d:'Sees invisible monsters, and so do towers near the hero.'},8:{n:'Blade Storm',d:'Each swing hits every monster in reach.'},10:{n:'Legend',d:'Golden armor: +50% damage and health.'}};
+const HPOW={2:{n:'Shockwave',d:'Every few seconds a blast stuns monsters close by.'},4:{n:'Rally',d:'Towers near the hero shoot 25% faster.'},6:{n:"Hero's Eye",d:'Sees invisible monsters, and so do towers near the hero.'},8:{n:'Blade Storm',d:'Each swing hits every monster in reach.'},10:{n:'Final Form',d:'Golden armor, +50% damage and health, and a full heal.'}};
 const XPN=[0,0,80,210,390,620,900,1230,1610,2040,2520];// XP needed for each level
 const xpTxt=xp=>{const L=heroLvl(xp);return L>=10?'MAX':`${Math.floor(xp)}/${XPN[L+1]} XP`};
 const heroLvl=xp=>{let L=1;while(L<10&&xp>=XPN[L+1])L++;return L};
@@ -548,6 +548,14 @@ const SFX={
  lose:(a,t)=>{[392,330,262,196].forEach((f,i)=>osc(a,t+i*.2,'triangle',f,0,.35,.07))},
  sell:(a,t)=>osc(a,t,'square',880,440,.12,.03),
  no:(a,t)=>osc(a,t,'square',180,140,.12,.04),
+ // True Sight: a deep brass swell ("BWAAA")
+ eye:(a,t)=>{for(const [f,v] of [[55,.08],[82.4,.06],[110,.045],[164.8,.03]]){const o=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.96,t);o.frequency.linearRampToValueAtTime(f,t+.3);
+  lp.type='lowpass';lp.frequency.setValueAtTime(250,t);lp.frequency.linearRampToValueAtTime(1500,t+.35);lp.frequency.exponentialRampToValueAtTime(380,t+1.5);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.setValueAtTime(v,t+.75);g.gain.exponentialRampToValueAtTime(.0008,t+1.6);
+  o.connect(lp).connect(g).connect(a.destination);o.start(t);o.stop(t+1.7)}noise(a,t,.5,.03,700)},
+ reveal:(a,t)=>{osc(a,t,'sine',900,1800,.18,.04);osc(a,t+.05,'triangle',1350,2700,.16,.03)},
+ headshot:(a,t)=>{noise(a,t,.1,.16,9000);osc(a,t,'square',2400,180,.1,.05);osc(a,t+.01,'sine',120,40,.4,.14);noise(a,t+.03,.5,.05,1200)},
+ transform:(a,t)=>{osc(a,t,'sawtooth',90,720,.9,.05);osc(a,t,'square',45,360,.9,.03);noise(a,t,.9,.05,3000);
+  [523,659,784,1047,1319,1568].forEach((f,i)=>osc(a,t+.75+i*.06,'square',f,0,.5,.045));osc(a,t+.75,'sine',65,30,.9,.18);noise(a,t+.75,.6,.08,900)},
 };
 function sfx(n){if(prefs.mute)return;const a=au();if(!a)return;const t=a.currentTime;if(lastS[n]&&t-lastS[n]<.07)return;lastS[n]=t;try{SFX[n]&&SFX[n](a,t+.005)}catch(e){}}
 addEventListener('pointerdown',()=>au(),{passive:true});
@@ -777,7 +785,7 @@ function hit(e,dmg,src,child){
  if((D.fire||D.k==='stone')&&e.frz>0){m*=2.5;e.frz=0;combo(e,'SHATTER!','#9fe6ff');shards(e.x,e.y)}
  if(D.k==='zap'&&e.poisT>0&&!child){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.6)continue;o.poisD=Math.max(o.poisD,e.poisD);o.poisT=Math.max(o.poisT,3);n++}if(n)combo(e,'SPREAD!','#2fd3a0')}
  if(D.push&&e.burnT>0){let n=0;for(const o of G.enemies){if(o===e||o.dead||dist(o,e)>1.4)continue;o.burnD=Math.max(o.burnD,e.burnD);o.burnT=Math.max(o.burnT,2.5);n++}combo(e,'FIRESTORM!','#ff8a3c')}
- let crit=false;if(s.crit&&Math.random()<s.crit){crit=true;m*=s.critX||3;if(!child){pop(e.x,e.y-.35,'CRIT!','#F0E442');impStar(e.x,e.y,6,'#F0E442');hitStop(.035,.5);}}
+ let crit=false;const hs=D.k==='sniper';if(s.crit&&Math.random()<s.crit){crit=true;m*=s.critX||3;if(!child){pop(e.x,e.y-.35,hs?'HEADSHOT!':'CRIT!',hs?'#ff3d6e':'#F0E442',hs);impStar(e.x,e.y,hs?9:6,hs?'#ff3d6e':'#F0E442');hitStop(.035,.5);if(hs)G.booms.push({x:e.x,y:e.y,life:.45,max:.45,xh:1})}}
  const rs=G.adapt[D.k]||0;if(rs)m*=1-rs;
  let a=dmg*m;const ar=e.armor||0;if(ar)a=Math.max(a*.25,a-ar);
  if(crit&&D.snipe&&src.t&&src.t.leg)a=e.def.boss?a+e.max*.05:Math.max(a,e.hp+1);
@@ -788,7 +796,7 @@ function hit(e,dmg,src,child){
  if(D.stun)e.stun=Math.max(e.stun,e.def.boss?.15:D.stun);
  if(D.curse){e.curse=3;if(e.inv)e.revT=Math.max(e.revT||0,2.5)}
  if(D.push&&(e.pushed||0)<5){const k=e.def.boss?.15:e.type==='brute'?.5:1,amt=Math.min(5-(e.pushed||0),D.push*k);e.pushed=(e.pushed||0)+amt;e.d=Math.max(0,e.d-amt);setPos(e)}
- if(e.hp<=0)kill(e);
+ if(e.hp<=0){if(crit&&hs&&(e.elite||e.guard||e.def.boss||e.max>=250)){hitStop(.22,0);FX.slow=Math.max(FX.slow,1.2);invFrame(.07);sfx('headshot');impStar(e.x,e.y,14,'#ffffff',.2)}kill(e)}
 }
 function explode(x,y,r,dmg,src,skip){
  const bc=src.D.col||'#D55E00';G.booms.push({x,y,r,life:.5,max:.5,col:bc});sfx('boom');if(r>=.5)debris(x,y,mixHex(bc,'#1d1642',.35),2+Math.round(r*2));
@@ -864,10 +872,20 @@ function step(dt){
  // waves spawning
  for(const w of G.waves){w.t+=dt;while(w.q.length&&w.q[0].at<=w.t){const s=w.q.shift();spawn(s.type,w,0,s.elite,s.guard)}}
  // rune buffs
- const runes=G.towers.filter(t=>t.k==='rune');
+ const runes=G.towers.filter(t=>t.k==='rune'),invs=G.enemies.filter(e=>e.inv&&!e.dead);
+ // a rune with True Sight opens its third eye when an invisible monster comes near; its towers see while the eye is open
+ for(const r of runes){if(!(lvl(r,'sight')||r.leg)){r.eye=0;continue}const Rr=stats(r).range;let nr=null,bd=1e9;
+  if(invs.length){const tw=G.towers.filter(t=>t.k!=='rune'&&dist(t,r)<=Rr+.01).map(t=>[t,stats(t).range]);
+   for(const e of invs){const d=dist(e,r);if(d<bd&&(d<=Rr+1.6||tw.some(([t,R])=>dist(t,e)<=R+.01))){bd=d;nr=e}}}
+  r.eyeTg=nr;const o0=r.eye||0;
+  if(nr){if(o0<.05&&G.t-(r.eyeAt||-9)>4){r.eyeAt=G.t;r.eyeFx=1}r.eye=Math.min(1,o0+dt/.45)}else r.eye=Math.max(0,o0-dt/1.6);
+  if(r.eyeFx&&r.eye>=1){r.eyeFx=0;G.booms.push({x:r.x,y:r.y-.3,r:2.8,life:.9,max:.9,col:'#ff9ad5',ring:1});G.booms.push({x:r.x,y:r.y-.3,r:1.4,life:.6,max:.6,col:'#ffffff',ring:1});
+   pop(r.x,r.y-1,'TRUE SIGHT!','#ff9ad5',true);sfx('eye');hitStop(.14,0);invFrame(.06);FX.slow=Math.max(FX.slow,.9)}}
  for(const t of G.towers){t.buf=null;t.sees=t.k==='shadow';if(t.k==='rune')continue;for(const r of runes){if(dist(r,t)<=stats(r).range+.01){const b=t.buf||(t.buf={rate:1,dmg:1,range:1}),pw=lvl(r,'power')+lvl(r,'boost'),sg=lvl(r,'sight');
-  b.rate=Math.max(b.rate,1.2+.1*pw);b.dmg=Math.max(b.dmg,1.12+.12*pw);b.range=Math.max(b.range,1.1+.1*Math.max(0,sg-1));if(sg)t.sees=true;
+  b.rate=Math.max(b.rate,1.2+.1*pw);b.dmg=Math.max(b.dmg,1.12+.12*pw);b.range=Math.max(b.range,1.1+.1*Math.max(0,sg-1));if(sg&&(r.eye||0)>=.5)t.sees=true;
   if(r.leg){b.rate=Math.max(b.rate,1.8);b.dmg=Math.max(b.dmg,1.8);t.sees=true}}}}
+ if(invs.length){const W=G.towers.filter(t=>t.sees&&!TW[t.k].eco&&!TW[t.k].aura).map(t=>[t.x,t.y,stats(t).range]);
+  for(const e of invs){const sp=W.some(([x,y,r])=>Math.hypot(e.x-x,e.y-y)<=r+.01);if(sp&&!e.spot){e.spotAt=G.t;sparkle(e.x,e.y,'#ff9ad5',12);impStar(e.x,e.y,7,'#ff9ad5',.16);sfx('reveal')}e.spot=sp}}
  if(G.hero)heroAura();
  // invisible monsters flicker (in The Unseen they hide for longer); cursed ones stay visible for a while
  const fog=G.camp!=null&&CHP().fog;
@@ -958,14 +976,19 @@ function leak(e){
 const HERO_D={k:'hero',col:'#ffd96a'};
 function heroHit(e,dm){const was=!e.dead;hit(e,dm,{D:HERO_D,s:{},t:G.hero});if(was&&e.dead)heroXP(e.def.boss?30:e.guard?12:e.elite?3:1)}
 function heroXP(n){const h=G.hero;if(!h)return;h.xp+=n;const L=heroLvl(h.xp);if(L<=h.lvl)return;
- const m0=h.max;h.lvl=L;h.max=heroMax(L);if(!(h.down>0))h.hp=Math.min(h.max,h.hp+h.max-m0);
- pop(h.x,h.y-.9,'LEVEL UP!','#ffd96a',true);sparkle(h.x,h.y,'#ffd96a',20);sfx('unlock');const p=HPOW[L];
+ const m0=h.max,was=h.lvl;h.lvl=L;h.max=heroMax(L);if(!(h.down>0))h.hp=Math.min(h.max,h.hp+h.max-m0);
+ if(L>=10&&was<10)heroFinal(h);else pop(h.x,h.y-.9,'LEVEL UP!','#ffd96a',true);sparkle(h.x,h.y,'#ffd96a',20);sfx('unlock');const p=HPOW[L];
  banner(`Hero level ${L}!`,p?`${ic('hero0',1)} New power: <b>${p.n}.</b> ${p.d}`:`${ic('hero0',1)} The ${HERO.name} gets tougher and hits harder.`,{ms:5000});heroKey=''}
+// level 10: the hero transforms. Full heal, a pillar of light and a blast that stuns monsters close by
+function heroFinal(h){if(h.down>0){h.down=0;heroHome(h)}h.hp=h.max;h.tf=1.6;hitStop(.25,0);FX.slow=Math.max(FX.slow,1.6);invFrame(.1);
+ G.booms.push({x:h.x,y:h.y,r:3.2,life:1.1,max:1.1,col:'#ffd96a',ring:1});G.booms.push({x:h.x,y:h.y,r:1.8,life:.7,max:.7,col:'#ffffff',ring:1});
+ sparkle(h.x,h.y,'#ffd96a',40);sparkle(h.x,h.y,'#ffffff',16);impStar(h.x,h.y,16,'#fff7b0',.25);pop(h.x,h.y-1.4,'FINAL FORM!','#ffd96a',true);sfx('transform');
+ for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<2.4){e.stun=Math.max(e.stun||0,e.def.boss?.6:1.6);heroHit(e,heroDmg(h)*3)}}
 function heroAura(){const h=G.hero;if(h.down>0||h.lvl<4)return;
  for(const t of G.towers){const D=TW[t.k];if(D.eco||D.aura||D.summon||dist(t,h)>2.2)continue;if(h.lvl>=6)t.sees=true;const b=t.buf||(t.buf={rate:1,dmg:1,range:1});b.rate*=1.25}}
 function heroHome(h){const p=posAt(MP.len-2.2);Object.assign(h,{x:p.x,y:p.y,tx:p.x,ty:p.y})}
 function stepHero(dt){
- const h=G.hero,L=h.lvl;
+ const h=G.hero,L=h.lvl;if(h.tf>0)h.tf-=dt;
  if(h.down>0){h.down-=dt;if(h.down<=0){heroHome(h);h.hp=h.max;sparkle(h.x,h.y,'#ffd96a',16);addText(h.x,h.y-.7,'Back!','#ffd96a');heroKey=''}return}
  // walk to where the player tapped
  const dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy),st=HERO.spd*dt;
@@ -1248,6 +1271,17 @@ function buildArt(){
   TWS[k]=[0,1].map(f=>{const c=document.createElement('canvas');c.width=16;c.height=20;const g=c.getContext('2d');g.drawImage(b,1,20-b.height);const top=SPR[k+f];g.drawImage(top,Math.round(8-top.width/2),20-b.height-top.height+3);return c})}
  {const b=mkSpr('base_hero',ART.base,{A:'#ffd96a'}),c=document.createElement('canvas');c.width=16;c.height=20;const g=c.getContext('2d');g.drawImage(b,1,20-b.height);const top=SPR.hero0;g.drawImage(top,Math.round(8-top.width/2),20-b.height-top.height+3);TWS.hero=[c,c]}
 }
+// the hero looks tougher as it levels up: red plume (3), cape (5), gold trim (7), golden Final Form (10)
+mkSpr('eye0',['.UUUUUUUUUUU.']);mkSpr('eye1',['..UUUUUUUUU..','.UwwwwwwwwwU.','..UUUUUUUUU..']);
+mkSpr('eye2',['...UUUUUUU...','.UUwwwwwwwUU.','UwwwwwwwwwwwU','.UUwwwwwwwUU.','...UUUUUUU...']);
+mkSpr('eye3',['....UUUUU....','..UUwwwwwUU..','.UwwwwwwwwwU.','UwwwwwwwwwwwU','.UwwwwwwwwwU.','..UUwwwwwUU..','....UUUUU....']);
+const heroSpr=L=>L>=10?'heroF':L>=7?'heroC':L>=5?'heroB':L>=3?'heroA':'hero';
+(function(){const H=[ART.hero0,ART.hero1],set=(rows,i,v)=>{rows=rows.slice();rows[i]=v;return rows};
+ H.forEach((r0,f)=>{const a=set(r0,0,'...rrrr....');mkSpr('heroA'+f,a);
+  const b=f?set(set(set(a,9,'.bRhhhhhRb.'),10,'.Rhh...hhR.'),11,'.RKK...KKR.'):set(set(set(a,9,'bR.hhhhh.Rb'),10,'.RRhh.hhRR.'),11,'.RRKK.KKRR.');mkSpr('heroB'+f,b);
+  const cc=set(set(b,5,'.yohhhhhoy.'),9,f?'.bRoooooRb.':'bR.ooooo.Rb');mkSpr('heroC'+f,cc);
+  const fin=['...Y.y.Y...','....yYy....'].concat(set(set(set(cc.slice(1),8,f?'.oVoooooVo.':'oV.ooooo.Vo'),9,f?'.Vhh...hhV.':'.VVhh.hhVV.'),10,f?'.VKK...KKV.':'.VVKK.KKVV.'));
+  mkSpr('heroF'+f,fin,{W:'#fff1b0',h:'#e8b434',b:'#ffd96a',B:'#c48a12',K:'#7a4f00',x:'#ffffff',c:'#7df9ff',V:'#6a2bb8',y:'#ffffff',Y:'#fff7b0',o:'#ffb000'})})})();
 buildArt();
 // icons as CSS classes: <i class="ic i-NAME"></i> (add x1 for small)
 function iconURL(c,sc=6){return hdOf(c,sc).toDataURL()}
@@ -1356,11 +1390,21 @@ function drawCrystal(c,x,y,t,hurt){ // x,y = bottom centre
 }
 function drawPortal(c,x,y,t){glow(c,x,y,12,'#9a4dff',.6);c.fillStyle='#0a0418';c.fillRect(x-3,y-1,7,3);c.fillRect(x-2,y-2,5,5);
  const cols=['#CC79A7','#9a8cff','#ffffff'];for(let i=0;i<3;i++){const rx=7-i*2,ry=5-i*1.5;c.fillStyle=cols[i];for(let a=0;a<6.28;a+=.13){if(((a+t*(1.2+i*.7))%6.28)>4.4)continue;c.fillRect(Math.round(x+Math.cos(a)*rx),Math.round(y+Math.sin(a)*ry),1,1)}}}
-function drawTower(c,k,x,y,t,lv,sel,ph=0,lg=0){ // x,y = tile top-left
+// the third eye of a True Sight rune floats over the tower: o = how open (0..1); the iris looks at the monster it found
+function drawEye(c,cx,cy0,o,t,tw){const e=o*o*(3-2*o),st=e<.15?0:e<.45?1:e<.8?2:3,cy=Math.round(cy0-e*3+Math.sin(t*2.2)*.6);
+ glow(c,cx,cy,5+e*9,'#ff9ad5',.18+.45*e);
+ const fx=tw&&G.t-(tw.eyeAt||-9)<.9&&e>.8?1-(G.t-tw.eyeAt)/.9:0;
+ if(fx>0){c.globalAlpha=fx;for(let i=0;i<10;i++){const a=i*.628+t*.4,r0=8,r1=8+Math.round(14*(1-fx)+6);pline(c,Math.round(cx+Math.cos(a)*r0),Math.round(cy+Math.sin(a)*r0*.7),Math.round(cx+Math.cos(a)*r1),Math.round(cy+Math.sin(a)*r1*.7),i%2?'#ffffff':'#ff9ad5',1)}c.globalAlpha=1}
+ spr(c,'eye'+st,cx,cy);
+ if(st>=2){const g=tw&&tw.eyeTg,ix=g?Math.max(-2,Math.min(2,Math.round((g.x-tw.x)*1.5))):Math.round(Math.sin(t*1.1)*1.5),ih=st===3?2:1;
+  for(let dy=-ih;dy<=ih;dy++){const w=Math.abs(dy)===2?3:5;c.fillStyle=Math.abs(dy)===2||w===5&&false?'#CC79A7':'#CC79A7';c.fillRect(cx+ix-(w>>1),cy+dy,w,1);if(Math.abs(dy)<2){c.fillStyle='#ff3d6e';c.fillRect(cx+ix-1,cy+dy,3,1)}}
+  c.fillStyle='#120818';c.fillRect(cx+ix,cy-(ih-1),1,2*ih-1);c.fillStyle='#ffffff';c.fillRect(cx+ix-1,cy-1,1,1)}}
+function drawTower(c,k,x,y,t,lv,sel,ph=0,lg=0,tw=null){ // x,y = tile top-left
  glow(c,x+8,y+9,9,TW[k].col,.2+Math.min(.3,lv*.015));if(lg)glow(c,x+8,y+6,13,'#ffd96a',.28+.08*Math.sin(t*3+ph));
  shadow(c,x+8.5,y+14,7.5,2.6,.8);blit(c,TWS[k][Math.floor(t*3+ph)%2],x,y-4);
  if(k==='bolt')for(let i=0;i<2;i++){const a=t*4+i*Math.PI;c.fillStyle=Math.sin(a)>0?'#fff7b0':'#CC79A7';c.fillRect(Math.round(x+8+Math.cos(a)*6),Math.round(y+4+Math.sin(a)*2),1,1)}
  if(k==='summon'&&Math.floor(t*4+ph)%2){c.fillStyle='#ffffff';c.fillRect(x+13,y-3,1,1)}
+ if(k==='rune'&&tw&&(lvl(tw,'sight')||tw.leg))drawEye(c,x+8,y-5,tw.eye||0,t,tw);
  if(lv>0)for(let i=0;i<8;i++){const n=Math.floor((lv-1-i)/8)+1;if(n<=0)continue;c.fillStyle=n===1?'#ffd96a':n===2?'#ff9ad5':'#9fe6ff';c.fillRect(x+1+i*2,y+15,1,1)}
  if(lg){spr(c,'crown',x+8,y-2+Math.round(Math.sin(t*3+ph)*.8));for(let i=0;i<2;i++){const a=t*2.5+ph+i*Math.PI;c.fillStyle=Math.sin(a)>0?'#ffffff':'#ffd96a';c.fillRect(Math.round(x+8+Math.cos(a)*8),Math.round(y+8+Math.sin(a)*3),1,1)}}
  if(sel){c.fillStyle=Math.floor(t*4)%2?'#ffffff':'#F0E442';for(const [px,py,sx,sy] of [[0,0,1,1],[15,0,-1,1],[0,15,1,-1],[15,15,-1,-1]])for(let q=0;q<3;q++){c.fillRect(x+px+sx*q,y+py,1,1);c.fillRect(x+px,y+py+sy*q,1,1)}}
@@ -1368,7 +1412,7 @@ function drawTower(c,k,x,y,t,lv,sel,ph=0,lg=0){ // x,y = tile top-left
 const EFR={bat:10,imp:6};
 function drawEnemy(c,e,t){
  const d=e.def,[x,y]=S(e.x,e.y),n=e.type+(Math.floor(t*(EFR[e.type]||3)+e.ph)%2),s=SPR[n],hw=s.width>>1,hh=s.height>>1;
- let a=1;if(e.inv&&!e.rev)a=.16+.1*Math.sin(t*6+e.ph);if(e.blinkTo&&!e.blinkTo.none)a*=.55+.45*Math.abs(Math.sin(t*22));if(d.ghost)a*=.85;
+ let a=1;const spot=e.inv&&!e.rev&&e.spot;if(e.inv&&!e.rev)a=spot?.92:.16+.1*Math.sin(t*6+e.ph);if(spot)glow(c,x,y,hw+8,'#ff9ad5',.42+.12*Math.sin(t*8));if(e.blinkTo&&!e.blinkTo.none)a*=.55+.45*Math.abs(Math.sin(t*22));if(d.ghost)a*=.85;
  if(e.elite&&a>.5){glow(c,x,y,hw+7,TRAITS[e.trait].col,.55+.15*Math.sin(t*5));if(e.trait==='swift'){c.fillStyle='#ffd94a';for(let i=0;i<3;i++)c.fillRect(x-hw-4-((t*20+i*3|0)%5),y-2+i*2,2,1)}
   if(e.blink){const g=Math.floor(t*9+e.ph)%3;c.fillStyle='#3ff0ff';c.fillRect(x-hw-2+g*2,y-hh+((g*5)%(hh*2+1)),1,1);c.fillRect(x+hw+1-g,y+hh-1-g*2,1,1);
    const to=e.blinkTo;if(to&&!to.none){const f=Math.max(0,e.blinkCd)/BLINK.warn,[tx,ty]=S(to.x,to.y);c.globalAlpha=.9*(1-f*.6);pring(c,tx-.5,ty-.5,5+f*5,'#3ff0ff',.35,t*6,1.7);pdisc(c,tx-.5,ty-.5,1.2,'#ffffff');c.globalAlpha=.35*(1-f*.5);pline(c,x,y,tx,ty,'#3ff0ff',1,3,t*20);c.globalAlpha=1}}
@@ -1384,18 +1428,22 @@ function drawEnemy(c,e,t){
  else if(e.slowT>0){c.fillStyle='rgba(140,210,255,.9)';for(let i=-hw;i<=hw;i+=2)c.fillRect(x+i,y+hh+1,1,1)}
  if(e.curse>0)for(let i=0;i<4;i++){const q=t*3+i*1.57;c.fillStyle='#b0a0ff';c.fillRect(Math.round(x+Math.cos(q)*(hw+3)),Math.round(y+Math.sin(q)*(hh+2)),1,1)}
  if(e.stun>0)for(let i=0;i<3;i++){const q=t*6+i*2.1;c.fillStyle='#F0E442';c.fillRect(Math.round(x+Math.cos(q)*hw*.8),Math.round(y-hh-2+Math.sin(q)),1,1)}
- if(e.hp<e.max&&!d.boss&&!e.guard&&!(e.inv&&!e.rev))hpBar(c,x,y-hh-4,Math.max(8,hw*2),e.hp/e.max);
+ if(spot&&G.t-(e.spotAt||-9)<.45){c.globalAlpha=.85*(1-(G.t-e.spotAt)/.45);sprSq(c,s,qx,qy,dw,dh,'#ffd0ef');c.globalAlpha=1}
+ if(e.hp<e.max&&!d.boss&&!e.guard&&!(e.inv&&!e.rev&&!spot))hpBar(c,x,y-hh-4,Math.max(8,hw*2),e.hp/e.max);
  if(e.elite&&a>.5)spr(c,'crown',x,y-hh-(e.guard?(s.height>>1)+5:e.hp<e.max?9:5)+bob);
  if(e.doomT>0){const f=e.doomT/2;c.globalAlpha=.9;pring(c,x,y,hw+2+f*8,'#b04dff',.25,t*4,1.3);c.globalAlpha=.6+.4*Math.abs(Math.sin(t*8));spr(c,'skull',x,y-hh-(e.elite?16:9));c.globalAlpha=1}
 }
 function drawHero(c,t){const h=G.hero;
  if(h.down>0){const [x,y]=S(MP.end.x,MP.end.y);c.globalAlpha=.7+.3*Math.sin(t*5);ptext(c,'HERO '+Math.ceil(h.down),x,y-24,'#ffd96a',5);c.globalAlpha=1;return}
- const [x,y]=S(h.x,h.y),s=SPR[h.moving?'hero'+(Math.floor(h.walk*8)%2):'hero0'],bob=h.moving?-Math.round(Math.abs(Math.sin(h.walk*9))*1.5):Math.round(Math.sin(t*3)*.6);
+ const [x,y]=S(h.x,h.y),HS=heroSpr(h.lvl),s=SPR[HS+(h.moving?Math.floor(h.walk*8)%2:0)],fin=h.lvl>=10,sc=fin?1.3:1,bob=h.moving?-Math.round(Math.abs(Math.sin(h.walk*9))*1.5):Math.round(Math.sin(t*3)*.6);
  if(ui.hero){rangeCircle(c,h.x,h.y,HERO.r,'#ffd96a',t);if(h.lvl>=4){const [ax,ay]=S(h.x,h.y);c.globalAlpha=.45;pring(c,ax,ay,2.2*TS,'#ffd96a',.08,t*.5);c.globalAlpha=1}}
  if(h.moving){const [tx,ty]=S(h.tx,h.ty);c.globalAlpha=.85;pring(c,tx,ty,4+Math.round(Math.sin(t*8)),'#ffd96a',.3,t*4);c.globalAlpha=1}
- glow(c,x,y-2,h.lvl>=10?15:9,'#ffd96a',(h.lvl>=10?.5:.25)+(ui.hero?.2:0));shadow(c,x+.5,y+7,5,1.8,.85);
- const dy=y+bob-1;c.save();if(h.face<0){c.translate(x*2+1,0);c.scale(-1,1)}
- spr(c,s,x,dy);
+ glow(c,x,y-2,fin?17:9,'#ffd96a',(fin?.5+.1*Math.sin(t*5):.25)+(ui.hero?.2:0));shadow(c,x+.5,y+7,fin?6.5:5,fin?2.2:1.8,.85);
+ if(h.tf>0){const k=Math.min(1,h.tf/.4),w=Math.max(1,Math.round(9*k));c.globalAlpha=.75*k;c.fillStyle='#fff7b0';c.fillRect(x-(w>>1),0,w,y+7);c.globalAlpha=k;c.fillStyle='#ffffff';c.fillRect(x-(w>>2),0,Math.max(1,w>>1),y+7);c.globalAlpha=1}
+ if(fin)for(let i=0;i<7;i++){const q=(t*1.6+i/7)%1,px=Math.round(x+Math.sin(i*2.4+t*3)*(5-q*2)),py=Math.round(y+6-q*17);c.globalAlpha=1-q;c.fillStyle=i%2?'#fff7b0':'#ffb000';c.fillRect(px,py,1,i%3?1:2)}c.globalAlpha=1;
+ const dy=y+bob-1,H0=14,bot=dy+H0/2,sw=Math.round(s.width*sc),sh=Math.round(s.height*sc);c.save();if(h.face<0){c.translate(x*2+1,0);c.scale(-1,1)}
+ blit(c,s,Math.round(x-sw/2),Math.round(bot-sh),sw,sh);if(h.tf>0&&Math.floor(h.tf*14)%2){c.globalAlpha=.8;blit(c,s,Math.round(x-sw/2),Math.round(bot-sh),sw,sh,'#ffffff');c.globalAlpha=1}
+ if(fin)glow(c,x,bot-sh+Math.round(6*sc),3,'#7df9ff',.55+.2*Math.sin(t*9));
  if(h.sw>0){const k=1-h.sw/.22,a0=-2.2+k*2.8;c.globalAlpha=Math.min(1,(1-k)*1.6);for(let i=0;i<3;i++){const a=a0-i*.3;pline(c,x+3,dy+1,Math.round(x+3+Math.cos(a)*10),Math.round(dy+1+Math.sin(a)*10),i?'#fff7b0':'#ffffff',i?1:2)}c.globalAlpha=1}
  else{pline(c,x+6,dy-6,x+6,dy+2,'#e4ecff',1);c.fillStyle='#E69F00';c.fillRect(x+5,dy+3,3,1)}
  c.restore();
@@ -1457,6 +1505,10 @@ const el=o.max-o.life,f=el/o.max,[x0,y0]=S(o.x,o.y),y=y0-Math.round(Math.min(1,e
  const dx=Math.max(1,Math.min(CW-w-1,Math.round(x-w/2)));c.drawImage(s,dx,Math.round(y-h/2),w,h);c.globalAlpha=1}
 // boss-kill punch-in: redraw the finished world scaled up around the boss
 const ZC=document.createElement('canvas');
+// sniper crosshair: snaps shut on the target, then flashes
+function drawXH(c,b){const [x,y]=S(b.x,b.y),f=1-b.life/b.max,k=Math.min(1,f/.35),r=Math.round(22-15*k);c.globalAlpha=f<.35?1:Math.max(0,1-(f-.35)/.65);
+ pring(c,x,y,r,'#ff3d6e',0,0,2);pring(c,x,y,r+3,'#ffffff',.5,f*6,1);c.fillStyle=f>.35&&f<.5?'#ffffff':'#ff3d6e';for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let q=r-4;q<=r+5;q++)c.fillRect(Math.round(x+dx*q-(dy?1:0)),Math.round(y+dy*q-(dx?1:0)),dy?2:1,dx?2:1);
+ if(k>=1){c.fillStyle='#ffffff';c.fillRect(x,y,1,1)}c.globalAlpha=1}
 function zoomWorld(c){const Z=FX.zoom,k=Math.min(1,Z.t/.1,(Z.dur-Z.t)/.25);if(k<=0)return;const z=k>=1?2:1+k,[zx,zy]=S(Z.x,Z.y);
  if(ZC.width!==cv.width||ZC.height!==cv.height){ZC.width=cv.width;ZC.height=cv.height}const g=ZC.getContext('2d');g.clearRect(0,0,ZC.width,ZC.height);g.drawImage(c.canvas,0,0);
  const vw=CW/z,vh=CH/z,vx=Math.round(Math.max(0,Math.min(CW-vw,zx-vw/2))),vy=Math.round(Math.max(0,Math.min(CH-vh,zy-vh/2)));
@@ -1487,7 +1539,7 @@ function draw(){
  for(const z of G.zones)if(z.k==='cloud'){const [sx,sy]=S(z.x,z.y),a=Math.min(1,z.life/.6,(z.max-z.life)/.25),R=z.r*TS;
   for(let i=0;i<5;i++){const q=z.ph+i*1.26+t*.6,rr=R*(.35+.12*(i%2));c.globalAlpha=.28*a;pdisc(c,Math.round(sx+Math.cos(q)*R*.45)-.5,Math.round(sy+Math.sin(q)*R*.35)-.5,rr,i%2?'#2fd3a0':'#7dffa0')}c.globalAlpha=1;glow(c,sx,sy,9,'#2fd3a0',.25*a)}
  // towers (lower ones drawn last so tall tops overlap correctly)
- for(const tw of G.towers.slice().sort((a,b)=>S(a.c,a.r)[1]-S(b.c,b.r)[1])){const [x,y]=S(tw.c,tw.r);drawTower(c,tw.k,x,y-(tw.fireT>0?1:0),t,totalLvl(tw),tw===ui.sel,tw.id*.7,tw.leg);
+ for(const tw of G.towers.slice().sort((a,b)=>S(a.c,a.r)[1]-S(b.c,b.r)[1])){const [x,y]=S(tw.c,tw.r);drawTower(c,tw.k,x,y-(tw.fireT>0?1:0),t,totalLvl(tw),tw===ui.sel,tw.id*.7,tw.leg,tw);
   if(tw.hex>0){const k=Math.min(1,tw.hex*3),hx=x+8,hy=y+4;c.globalAlpha=.5*k;pdisc(c,hx-.5,hy-.5,8,'#1a0533');c.globalAlpha=k;pring(c,hx-.5,hy-.5,8,'#b04dff',.4,t*4,1.2);
    for(let i=0;i<3;i++){const q=-t*5+i*2.094;pdisc(c,hx+Math.cos(q)*8-.5,hy+Math.sin(q)*8-.5,.8,'#e3b8ff')}pline(c,hx-3,hy-3,hx+3,hy+3,'#e3b8ff',1.4);pline(c,hx+3,hy-3,hx-3,hy+3,'#e3b8ff',1.4);c.globalAlpha=1}
   if(tw.sees&&tw.k!=='shadow'){const ey=y-(tw.leg?11:8),op=Math.floor(t*1.3+tw.id)%6;c.fillStyle='#0a0614';c.fillRect(x+4,ey-1,8,op?5:3);c.fillStyle='#ffffff';if(op){c.fillRect(x+5,ey,6,3);c.fillStyle='#8f7dff';c.fillRect(x+7,ey,2,3)}else c.fillRect(x+5,ey+1,6,1)}}
@@ -1517,7 +1569,7 @@ function draw(){
   for(let i=0;i<n;i++){c.globalAlpha=.55;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],b.col,3);c.globalAlpha=1;pline(c,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'#ffffff',1)}}
  c.restore();
  // explosions and heal rings
- for(const b of G.booms){if(b.ring){const [sx,sy]=S(b.x,b.y),f=1-b.life/b.max,ef=b.nova?Math.min(1,f*2.2):f;c.globalAlpha=.85*(1-f);if(b.hex){const R=b.r*TS*Math.min(1,f*2.5);c.globalAlpha=.32*(1-f);pdisc(c,sx,sy,R,'#1a0533');c.globalAlpha=.9*(1-f);pring(c,sx,sy,R,'#b04dff',0,0,2);pring(c,sx,sy,Math.max(1,R-3),'#e3b8ff',.3,f*6);c.globalAlpha=1;continue}pring(c,sx,sy,b.r*TS*ef,b.col);if(b.nova){pring(c,sx,sy,Math.max(1,b.r*TS*ef-1),'#ffffff');c.fillStyle='#e4f7ff';for(let i=0;i<10;i++){const a=i*.628+b.x,rr=b.r*TS*ef*(.55+.3*((i*7)%3)/2);c.fillRect(Math.round(sx+Math.cos(a)*rr),Math.round(sy+Math.sin(a)*rr),1,1)}}c.globalAlpha=1}else drawBoom(c,b)}
+ for(const b of G.booms){if(b.xh){drawXH(c,b);continue}if(b.ring){const [sx,sy]=S(b.x,b.y),f=1-b.life/b.max,ef=b.nova?Math.min(1,f*2.2):f;c.globalAlpha=.85*(1-f);if(b.hex){const R=b.r*TS*Math.min(1,f*2.5);c.globalAlpha=.32*(1-f);pdisc(c,sx,sy,R,'#1a0533');c.globalAlpha=.9*(1-f);pring(c,sx,sy,R,'#b04dff',0,0,2);pring(c,sx,sy,Math.max(1,R-3),'#e3b8ff',.3,f*6);c.globalAlpha=1;continue}pring(c,sx,sy,b.r*TS*ef,b.col);if(b.nova){pring(c,sx,sy,Math.max(1,b.r*TS*ef-1),'#ffffff');c.fillStyle='#e4f7ff';for(let i=0;i<10;i++){const a=i*.628+b.x,rr=b.r*TS*ef*(.55+.3*((i*7)%3)/2);c.fillRect(Math.round(sx+Math.cos(a)*rr),Math.round(sy+Math.sin(a)*rr),1,1)}}c.globalAlpha=1}else drawBoom(c,b)}
  // particles
  c.save();c.globalCompositeOperation='lighter';
  for(const p of G.parts){if(p.deb)continue;const [sx,sy]=S(p.x,p.y),s=Math.max(1,Math.round(p.sz*TS));c.globalAlpha=Math.max(0,p.life/p.max);if(p.streak){const [vx,vy]=land?[p.vy,p.vx]:[p.vx,p.vy],L=Math.hypot(vx,vy)||1;pline(c,sx,sy,sx-vx/L*3,sy-vy/L*3,p.col,1);continue}c.fillStyle=p.col;if(p.star){c.fillRect(sx-s,sy,s*2+1,1);c.fillRect(sx,sy-s,1,s*2+1)}else{c.beginPath();c.arc(sx+.5-(s&1?0:.5),sy+.5-(s&1?0:.5),s*.62,0,6.2832);c.fill()}}
@@ -1853,10 +1905,10 @@ function wmDraw(){const cvs=$('#wmCv'),cw=cvs.clientWidth;if(!cw)return;wmSetup(
   else if(k===WM.sel){c.save();c.setLineDash([1.2,1.2]);c.lineDashOffset=-t*3;c.strokeStyle='#ffffff';c.lineWidth=.7;c.beginPath();c.ellipse(x+.5,y+.3,8.6,3.9,0,0,6.2832);c.stroke();c.restore()}
   const heroHere=s==='cur'&&!(hero&&hero.walk!==undefined)&&!(WM.walk);
   if(s==='done')spr(c,'flag',x+3.5,y+1,.5,1);
-  else if(heroHere)spr(c,'hero'+(Math.floor(t*2)%2),x+.5,y+1+Math.round(Math.sin(t*3)*.5),.5,1);
+  else if(heroHere)spr(c,heroSpr(CS?heroLvl(CS.xp):1)+(Math.floor(t*2)%2),x+.5,y+1+Math.round(Math.sin(t*3)*.5),.5,1);
   else{const ty=CAMP[k].boss?CAMP[k].boss.type:'boss',fr=SPR[ty+(Math.floor(t*3+k)%2)]||SPR[ty+'0'],fly=ty==='bat'||ty==='ghost';
    c.save();if(s==='lockc')c.globalAlpha=.88;spr(c,fr,x+.5,y+1-(fly?3+Math.round(Math.sin(t*3+k)):0),.5,1);c.restore()}}
- if(hero){c.save();c.translate(Math.round(hero.x)+.5,0);if(hero.f)c.scale(-1,1);spr(c,'hero'+(Math.floor(t*6)%2),0,hero.y+1-Math.abs(Math.sin(t*10))*1,.5,1);c.restore();glow(c,hero.x,hero.y-5,9,'#ffd96a',.25)}
+ if(hero){c.save();c.translate(Math.round(hero.x)+.5,0);if(hero.f)c.scale(-1,1);spr(c,heroSpr(CS?heroLvl(CS.xp):1)+(Math.floor(t*6)%2),0,hero.y+1-Math.abs(Math.sin(t*10))*1,.5,1);c.restore();glow(c,hero.x,hero.y-5,9,'#ffd96a',.25)}
  // bats circling over Ember Rift
  {const [x,y]=WM.batC;for(let n=0;n<2;n++){const a=t*.9+n*3.14;spr(c,'bat'+(Math.floor(t*8+n)%2),x+Math.cos(a)*13,y-4+Math.sin(a*1.3)*5)}}
  RK=rk}
