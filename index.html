@@ -565,7 +565,10 @@ const posAt=d=>posOn(MP.segs,Math.max(0,d));
 let G=null,EID=0,TID=0;
 const DF=()=>DIFFS[G.diff];
 const SM=()=>DIFFS[G.diff].sc*MAPS[G.map].sc*(G.cd===3?1.3:1);
-const hpMul=n=>(1+.12*(n-1)+.005*(n-1)*(n-1))*DIFFS[G.diff].hp*(G.camp!=null?(G.cd===3?1.12:1):MAPS[G.map].hp);
+let HPX=1;// extra monster health for testing
+// monsters have double health early on, easing to +50% by the last waves
+const hpBoost=n=>2-.5*Math.min(1,Math.max(0,(n-1)/28));
+const hpMul=n=>HPX*hpBoost(n)*(1+.12*(n-1)+.005*(n-1)*(n-1))*DIFFS[G.diff].hp*(G.camp!=null?(G.cd===3?1.12:1):MAPS[G.map].hp);
 const CHP=()=>CAMP[G.camp];
 const LAST=()=>G.camp!=null?CAMP[G.camp].waves:30;
 const effW=()=>G.wave+(G.off||0);// how strong this wave's monsters are
@@ -576,7 +579,7 @@ function mkHero(xp){const p=posAt(MP.len-2.2),L=heroLvl(xp);return{x:p.x,y:p.y,t
 // o (campaign): {ch,cd,hearts,score,seen,xp}
 function newGame(mapI,diff,o){
  MP=buildMap(mapI);
- G={map:mapI,diff,gold:175,lives:20,wave:0,cleared:0,retry:false,score:0,speed:1,over:false,t:0,
+ G={map:mapI,diff,gold:300,lives:20,wave:0,cleared:0,retry:false,score:0,speed:1,over:false,t:0,
   towers:[],enemies:[],waves:[],proj:[],parts:[],texts:[],bolts:[],booms:[],zones:[],
   unl:Object.keys(TW).filter(k=>TW[k].unlock<=1),seen:{},dmgBy:{},share:{},adapt:{},flash:0,seed:1+(Math.random()*1e6|0),bossTrait:Math.random()<.35?'classic':TRAITK[Math.random()*TRAITK.length|0]};
  ui.fresh.clear();
@@ -1913,7 +1916,7 @@ requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // test hooks
 window.__dc=drawCrystal;
-window.SG={WM,wmDraw,get G(){return G},get CS(){return CS},set CS(v){CS=v},CAMP,newCamp,startChapter,resumeCamp,openCamp,heroXP,unlockAt,loadGame,snapshot,get FX(){return FX},pop,hitStop,impStar,debris,get MP(){return MP},TW,EN,MAPS,newGame,build,upgrade,callWave,step,stats,sell,ui,refreshPanel};
+window.SG={get HPX(){return HPX},set HPX(v){HPX=v},WM,wmDraw,get G(){return G},get CS(){return CS},set CS(v){CS=v},CAMP,newCamp,startChapter,resumeCamp,openCamp,heroXP,unlockAt,loadGame,snapshot,get FX(){return FX},pop,hitStop,impStar,debris,get MP(){return MP},TW,EN,MAPS,newGame,build,upgrade,callWave,step,stats,sell,ui,refreshPanel};
 </script>
 </body>
 </html>
