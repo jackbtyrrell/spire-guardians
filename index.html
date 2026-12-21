@@ -186,6 +186,9 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 .wl b{color:var(--gold);font-weight:400;margin-right:5px}
 .wl.lockc{color:#c9c0f0}
 .wl.sel{color:#F0E442}
+.wl .lh{color:#ff8fb0;margin-left:4px}.wl .lh .ic{--is:1;margin:-2px 1px 0 0}
+.chap small .lh{font-style:normal;color:#ff8fb0}
+#wInfo.cur,#wInfo.done{cursor:pointer}#wInfo.cur:active,#wInfo.done:active{transform:translateY(1px)}
 #wInfo{margin:0 0 4px;text-align:left}
 .crow{display:flex;gap:8px;margin:10px 0 0}.crow .big{margin:0;flex:1;min-width:0;font-size:11px;white-space:nowrap;gap:10px;padding-left:6px;padding-right:6px}.crow #cBack{flex:none;width:64px;padding-left:0;padding-right:0}
 #cNew{margin:8px 0 0;padding:9px 12px;font-size:9px;gap:9px}
@@ -230,7 +233,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <canvas id="titleArt" width="32" height="32"></canvas>
   <h1>Spire<br>Guardians</h1>
   <div id="credit">Made by Jack T</div>
-  <div id="ver">Version 17</div>
+  <div id="ver">Version 18</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tCamp"><i class="ic i-flag"></i>Campaign</button>
   <button class="big alt" id="tCont" style="display:none"><i class="ic i-resume"></i>Continue</button>
@@ -290,6 +293,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <ul>
    <li>Six chapters, each on its own map with its own problem to beat: invisible monsters, tough and fast monsters, bats that fly around your towers, splitters and healers, and then the Shadow Titan.</li>
    <li>Your <b>hearts</b> carry on from chapter to chapter: 60 on Easy, 40 on Normal, 20 on Hard. Lose them all and you play that chapter again. <b>Elite</b> gives you 20 hearts for the whole campaign and no retries!</li>
+   <li><i class="ic i-heart x1"></i> Hearts you lose wait on the map at the chapter where you lost them (not on Elite). Replay that chapter without losing a heart to <b>win them back</b>. A replay uses your real hearts, so any you lose there wait there too. You can use every tower you have unlocked so far.</li>
    <li><i class="ic i-hero0 x1"></i> Your hero, the <b>Spire Knight</b>, fights by your side. Tap its button next to your towers, then tap the map to move it. Standing on the road, it holds up one monster at a time (more as it levels up). It starts out weak. It levels up over the whole campaign, and you can replay cleared chapters to train it. It learns new powers: <b>Shockwave</b>, <b>Rally</b>, <b>Hero's Eye</b> (sees invisible monsters), <b>Blade Storm</b> and <b>Legend</b>.</li>
   </ul>
   <h3><i class="ic i-sparkle"></i>Magic Combos</h3>
@@ -577,7 +581,7 @@ const CHP=()=>CAMP[G.camp];
 const LAST=()=>G.camp!=null?CAMP[G.camp].waves:30;
 const effW=()=>G.wave+(G.off||0);// how strong this wave's monsters are
 // the wave a tower unlocks on (99: not in this chapter)
-function unlockAt(k){if(G.camp==null)return TW[k].unlock;for(let j=0;j<(G.rep&&CS?CS.ch:G.camp);j++)if(CAMP[j].tw[k])return 1;return CAMP[G.camp].tw[k]||99}
+function unlockAt(k){if(G.camp==null)return TW[k].unlock;if(G.rep&&CS&&CS.unl&&CS.unl.includes(k))return 1;for(let j=0;j<(G.rep&&CS?CS.ch:G.camp);j++)if(CAMP[j].tw[k])return 1;return CAMP[G.camp].tw[k]||99}
 const chapOf=k=>CAMP.findIndex(C=>C.tw[k]);
 function mkHero(xp){const p=posAt(MP.len-2.2),L=heroLvl(xp);return{x:p.x,y:p.y,tx:p.x,ty:p.y,xp,lvl:L,max:heroMax(L),hp:heroMax(L),cd:0,sw:0,sk:3,down:0,face:-1,walk:0,calm:9}}
 // o (campaign): {ch,cd,hearts,score,seen,xp}
@@ -588,6 +592,7 @@ function newGame(mapI,diff,o){
   unl:Object.keys(TW).filter(k=>TW[k].unlock<=1),seen:{},dmgBy:{},share:{},adapt:{},flash:0,seed:1+(Math.random()*1e6|0),bossTrait:Math.random()<.35?'classic':TRAITK[Math.random()*TRAITK.length|0]};
  ui.fresh.clear();
  if(o){const C=CAMP[o.ch];Object.assign(G,{camp:o.ch,cd:o.cd,rep:!!o.rep,off:C.off,gold:C.gold,lives:o.hearts,score:o.score||0,seen:Object.assign({},o.seen)});G.unl=ORDER.filter(k=>unlockAt(k)<=1);G.hero=mkHero(o.xp||0);G.xp0=o.xp||0;
+  if(!o.rep)campUnl(G.unl);
   if(o.ch>0&&!o.rep)for(const k in C.tw)if(C.tw[k]===1)ui.fresh.add(k)}
  ui.buildSel=null;ui.preview=null;ui.sel=null;ui.hero=false;fxReset();popClear();
  {const r=$('#pRestart');r.innerHTML=ic('restart')+(o?(o.rep?'Restart Replay':'Restart Chapter'):'Restart Map');r.style.display=o&&o.cd===3&&!o.rep?'none':''}
@@ -749,7 +754,7 @@ function adapt(){
  for(const k of ORDER){const v=+(Math.max(0,Math.min(1,(G.share[k]-free)/(1-free)))*cap).toFixed(2),old=G.adapt[k]||0;G.adapt[k]=v;if(v>=.15&&old<.15&&(!top||v>G.adapt[top]))top=k}
  if(top)banner('Monsters adapt!',`${ic('t-'+top,1)} They resist <b>${TW[top].name}</b> by ${Math.round(G.adapt[top]*100)}%. Mix in other towers!`,{red:1,ms:5000})}
 function checkUnlocks(){
- for(const k of ORDER)if(!G.unl.includes(k)&&unlockAt(k)<=G.cleared+1){G.unl.push(k);ui.fresh.add(k);banner('New tower!',`${ic('t-'+k,1)} <b>${TW[k].name}:</b> ${TW[k].desc}`);sfx('unlock')}
+ for(const k of ORDER)if(!G.unl.includes(k)&&unlockAt(k)<=G.cleared+1){G.unl.push(k);if(G.camp!=null&&!G.rep)campUnl([k]);ui.fresh.add(k);banner('New tower!',`${ic('t-'+k,1)} <b>${TW[k].name}:</b> ${TW[k].desc}`);sfx('unlock')}
  buildBar();
 }
 
@@ -946,7 +951,7 @@ function step(dt){
  G.flash=Math.max(0,G.flash-dt);G.hurt=Math.max(0,(G.hurt||0)-dt);
 }
 function leak(e){
- e.dead=true;G.leaks=G.leaks||{};G.leaks[e.type+'@'+e.w.n]=(G.leaks[e.type+'@'+e.w.n]||0)+e.lives;e.w.alive--;G.lives=Math.max(0,G.lives-e.lives);G.hurt=.5;sfx('leak');hitStop(.05,.3);impStar(MP.end.x,MP.end.y,9,'#ff3d6e',.14);burst(MP.end.x,MP.end.y,'#ff5f7a',12);
+ e.dead=true;G.leaks=G.leaks||{};G.leaks[e.type+'@'+e.w.n]=(G.leaks[e.type+'@'+e.w.n]||0)+e.lives;e.w.alive--;const lv0=G.lives;G.lives=Math.max(0,G.lives-e.lives);if(G.rec&&!G.over&&lv0>G.lives)recLeak(lv0-G.lives);G.hurt=.5;sfx('leak');hitStop(.05,.3);impStar(MP.end.x,MP.end.y,9,'#ff3d6e',.14);burst(MP.end.x,MP.end.y,'#ff5f7a',12);
  if(G.lives<=0&&!G.over){if(G.camp!=null)chapterLost();else if(!G.retry){G.retry=true;openOv('oRetry')}else gameOver()}
 }
 // ---------------- hero ----------------
@@ -1662,10 +1667,10 @@ $('#bSpd').onclick=()=>{if(!G)return;G.speed=G.speed%3+1;hud()};
 $('#bPause').onclick=()=>{if(G&&!G.over)openOv('oPause')};
 
 // overlays
-let ovStack=[];
+let ovStack=['oTitle'];
 function openOv(id){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));$('#'+id).classList.add('on');ovStack.push(id);syncSnd()}
 function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));ovStack=[]}
-function backOv(){ovStack.pop();const prev=ovStack.pop();if(prev)openOv(prev);else closeOv()}
+function backOv(){ovStack.pop();const prev=ovStack.pop();if(prev)openOv(prev);else if(G)closeOv();else toTitle()}
 const anyOv=()=>!!document.querySelector('.ov.on');
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=backOv);
 function syncSnd(){const h=prefs.mute?ic('sndOff')+'Sound: Off':ic('sndOn')+'Sound: On';for(const id of ['#tSnd','#pSnd']){const b=$(id);if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}}
@@ -1712,6 +1717,19 @@ function gameOver(){
 // ---------------- campaign flow ----------------
 let CS=ls.get('sg.camp',null),campPick=1,campSure=0,chapGo=null,chapAlt=null;
 const saveCS=()=>ls.set('sg.camp',CS);
+// Easy/Normal/Hard: hearts lost in a chapter wait there (CS.lost) and can be won back by replaying it
+// without losing any more. CS.unl lists every tower unlocked so far, for replays.
+const recOn=()=>!!(CS&&CS.cd!==3),pl=(n,w='heart')=>`${n} ${w}${n===1?'':'s'}`;
+function csFix(){if(!CS)return;
+ if(!CS.lost){CS.lost=CAMP.map(()=>0);const m=CAMPD[CS.cd].hearts-CS.start;if(CS.cd!==3&&m>0&&CS.ch>0)for(let j=0;j<m;j++)CS.lost[CS.ch-1-j%CS.ch]++}
+ if(!CS.unl){const s=ls.get('sg.campSave',null);CS.unl=ORDER.filter(k=>CAMP.slice(0,CS.ch).some(P=>P.tw[k])||(CAMP[CS.ch]&&CAMP[CS.ch].tw[k]===1)||!!(s&&s.camp===CS.ch&&s.unl&&s.unl.includes(k)))}}
+csFix();
+function campUnl(ks){if(!CS||!CS.unl)return;let n=0;for(const k of ks)if(!CS.unl.includes(k)){CS.unl.push(k);n++}if(n)saveCS()}
+// the save of the chapter in progress, if any: its hearts are the ones you have right now
+function campSv(){const s=ls.get('sg.campSave',null);return s&&CS&&s.camp===CS.ch?s:null}
+function curHearts(){const s=campSv();return s?s.lives:CS.start}
+function heartsAdd(d){CS.start=Math.max(0,CS.start+d);CS.hearts=CS.start;const s=campSv();if(s){s.lives=Math.max(0,s.lives+d);ls.set('sg.campSave',s)}saveCS()}
+function recLeak(n){G.recLost+=n;CS.lost[G.camp]+=n;heartsAdd(-n)}
 function contWhat(){const camp=!!(CS&&!CS.done),free=!!ls.get('sg.save2',null);if(camp&&(ls.get('sg.last','')==='camp'||!free))return 'camp';return free?'free':null}
 // ---------------- campaign world map ----------------
 // Each chapter is a region painted with the ground, road colours and decorations of its own level.
@@ -1845,54 +1863,66 @@ function wmDraw(){const cvs=$('#wmCv'),cw=cvs.clientWidth;if(!cw)return;wmSetup(
 function wmLoop(){if(!$('#oCamp').classList.contains('on')){WM.run=0;return}wmDraw();requestAnimationFrame(wmLoop)}
 function wmStart(){if(!WM.run){WM.run=1;requestAnimationFrame(wmLoop)}}
 function wmLabels(){wmSetup();const st=wmStates(),box=$('#wmap');box.querySelectorAll('.wl').forEach(e=>e.remove());
- WM.N.forEach(([x,y],k)=>{const e=document.createElement('div');e.className='wl '+st[k]+(k===WM.sel?' sel':'');e.dataset.i=k;e.innerHTML=`<b>${k+1}</b>${CAMP[k].n}`;
+ WM.N.forEach(([x,y],k)=>{const e=document.createElement('div');e.className='wl '+st[k]+(k===WM.sel?' sel':'');e.dataset.i=k;const hp=recOn()&&st[k]==='done'?CS.lost[k]:0;e.innerHTML=`<b>${k+1}</b>${CAMP[k].n}${hp?`<span class="lh">${ic('heart',1)}${hp}</span>`:''}`;
   e.style.top=((y+4)/WM.H*100)+'%';if(x<50)e.style.left=(Math.max(0,x-12)/WM.W*100)+'%';else if(x>110)e.style.right=(Math.max(0,WM.W-x-12)/WM.W*100)+'%';else{e.style.left=(x/WM.W*100)+'%';e.style.transform='translateX(-50%)'}box.appendChild(e)});
  const C=CAMP[WM.sel],s=st[WM.sel],I=$('#wInfo');I.className='chap '+s;
- I.innerHTML=`<span class="no">${WM.sel+1}</span><div><b>${C.n}</b><small>${s==='done'?'Cleared! Replay it to train your hero.':C.tag}${s==='done'?'':s==='lockc'?` · guarded by ${C.boss?C.boss.name:'the Shadow Titan'}`:''}</small></div>${ic(s==='done'?'check':s==='cur'?'play':'lock')}`}
+ const hp=recOn()&&s==='done'?CS.lost[WM.sel]:0;
+ I.innerHTML=`<span class="no">${WM.sel+1}</span><div><b>${C.n}</b><small>${s==='done'?(hp?`<em class="lh">${ic('heart',1)}${hp} to win back.</em> Clear it without losing a heart. Lose more and they wait here too.`:recOn()?'Cleared! Replay it to train your hero. You play with your real hearts.':'Cleared! Replay it to train your hero.'):C.tag}${s==='done'?'':s==='lockc'?` · guarded by ${C.boss?C.boss.name:'the Shadow Titan'}`:''}</small></div>${ic(s==='done'?(hp?'heart':'restart'):s==='cur'?'play':'lock')}`}
+$('#wInfo').onclick=()=>{if(!/\b(cur|done)\b/.test($('#wInfo').className))return;const b=$('#cCont')||$('#cStart');if(b)b.click()};
 $('#wmap').onclick=e=>{const l=e.target.closest('.wl');let k=l?+l.dataset.i:-1;
  if(k<0){const r=$('#wmCv').getBoundingClientRect(),ax=(e.clientX-r.left)/r.width*WM.W,ay=(e.clientY-r.top)/r.height*WM.H;let bd=18;WM.N.forEach(([x,y],i)=>{const d=Math.hypot(x-ax,y-6-ay);if(d<bd){bd=d;k=i}})}
  if(k>=0&&k!==WM.sel){WM.sel=k;wmLabels();campMain();sfx('pop')}};
-function campMain(){const b=$('#cCont');if(!b)return;const rp=wmStates()[WM.sel]==='done';
- b.innerHTML=rp?`${ic('restart')}Replay ${WM.sel+1}`:`${ic('play')}Chapter ${CS.ch+1}`;b.onclick=rp?(k=>()=>startReplay(k))(WM.sel):resumeCamp}
-function openCamp(from){campSure=0;const act=!!(CS&&!CS.done);WM.sel=act?CS.ch:0;WM.walk=from!=null&&act&&CS.ch===from+1?{i:from,t0:performance.now()+450}:null;renderCamp();openOv('oCamp');wmStart()}
+function campMain(){const b=$('#cCont');if(!b)return;const rp=wmStates()[WM.sel]==='done',hp=rp&&recOn()?CS.lost[WM.sel]:0;
+ b.innerHTML=hp?`${ic('heart')}Win back ${hp}`:rp?`${ic('restart')}Replay ${WM.sel+1}`:`${ic('play')}Chapter ${CS.ch+1}`;b.onclick=rp?(k=>()=>startReplay(k))(WM.sel):resumeCamp}
+function openCamp(from,sel){campSure=0;const act=!!(CS&&!CS.done);WM.sel=act?(sel!=null?sel:CS.ch):0;WM.walk=from!=null&&act&&CS.ch===from+1?{i:from,t0:performance.now()+450}:null;renderCamp();openOv('oCamp');wmStart()}
 function renderCamp(){
  const B=$('#campBody'),act=!!(CS&&!CS.done);let h='';
- if(act)h+=`<div class="cstat"><span>${ic(CAMPD[CS.cd].ic,1)}${CAMPD[CS.cd].n}</span><span>${ic('heart',1)}${CS.hearts}</span><span>${ic('hero0',1)}Lv ${heroLvl(CS.xp)}<small class="xp">${xpTxt(CS.xp)}</small></span></div>`;
+ if(act)h+=`<div class="cstat"><span>${ic(CAMPD[CS.cd].ic,1)}${CAMPD[CS.cd].n}</span><span>${ic('heart',1)}${curHearts()}</span><span>${ic('hero0',1)}Lv ${heroLvl(CS.xp)}<small class="xp">${xpTxt(CS.xp)}</small></span></div>`;
  else h+=`<div class="seg" id="cdSeg">${CAMPD.map((D,i)=>`<button data-i="${i}"${i===campPick?' class="on"':''}>${ic(D.ic)}${D.n}<span>${ic('heart',1)}${D.hearts}</span></button>`).join('')}</div><p id="cdInfo">${CAMPD[campPick].info}</p>`;
  B.innerHTML=h;wmLabels();
  $('#campBtns').innerHTML=`<div class="crow"><button class="big alt" id="cBack" aria-label="Back">${ic('back')}</button>${act?`<button class="big" id="cCont">${ic('play')}Chapter ${CS.ch+1}</button>`:`<button class="big" id="cStart">${ic('flag')}Start Campaign</button>`}</div>${act?`<button class="big alt" id="cNew">${ic('restart')}${campSure?'Sure? Tap again':'New Campaign'}</button>`:''}`;
  $('#cBack').onclick=backOv;
  if(act){campMain();$('#cNew').onclick=()=>{if(!campSure){campSure=1;renderCamp();return}campSure=0;CS=null;saveCS();ls.set('sg.campSave',null);WM.sel=0;WM.walk=null;renderCamp()}}
  else{B.querySelectorAll('#cdSeg button').forEach(b=>b.onclick=()=>{campPick=+b.dataset.i;renderCamp()});$('#cStart').onclick=()=>{newCamp(campPick);startChapter()}}}
-function newCamp(cd){CS={v:1,cd,ch:0,hearts:CAMPD[cd].hearts,start:CAMPD[cd].hearts,xp:0,score0:0,seen:{},done:0};saveCS();ls.set('sg.campSave',null)}
+function newCamp(cd){CS={v:1,cd,ch:0,hearts:CAMPD[cd].hearts,start:CAMPD[cd].hearts,xp:0,score0:0,seen:{},done:0,lost:CAMP.map(()=>0),unl:[]};saveCS();ls.set('sg.campSave',null)}
 function startChapter(){const C=CAMP[CS.ch];ls.set('sg.campSave',null);ls.set('sg.last','camp');CS.hearts=CS.start;saveCS();
  newGame(C.map,CAMPD[CS.cd].d,{ch:CS.ch,cd:CS.cd,hearts:CS.start,score:CS.score0,seen:CS.seen,xp:CS.xp});chapIntro()}
-function startReplay(k){ls.set('sg.last','camp');
- newGame(CAMP[k].map,CAMPD[CS.cd].d,{ch:k,cd:CS.cd,hearts:20,score:0,seen:CS.seen,xp:CS.xp,rep:1});chapIntro()}
+function startReplay(k){ls.set('sg.last','camp');const rec=recOn();
+ newGame(CAMP[k].map,CAMPD[CS.cd].d,{ch:k,cd:CS.cd,hearts:rec?Math.max(1,curHearts()):20,score:0,seen:CS.seen,xp:CS.xp,rep:1});
+ if(rec)Object.assign(G,{rec:1,pool0:CS.lost[k],recLost:0,h0:G.lives});chapIntro()}
 function resumeCamp(){const s=ls.get('sg.campSave',null);ls.set('sg.last','camp');
  if(s&&s.camp===CS.ch){loadGame(s);closeOv();banner('Welcome back!',`Chapter ${CS.ch+1}: <b>${CAMP[CS.ch].n}</b>, wave ${s.wave}.`)}else startChapter()}
 function chapCard(title,body,go,alt){$('#cTitle').innerHTML=title;$('#cBody').innerHTML=body;$('#cGo').innerHTML=go[0];chapGo=go[1];const a=$('#cAlt');a.style.display=alt?'':'none';if(alt){a.innerHTML=alt[0];chapAlt=alt[1]}openOvFresh('oChap')}
 $('#cGo').onclick=()=>chapGo&&chapGo();$('#cAlt').onclick=()=>chapAlt&&chapAlt();
 function chapIntro(){const C=CHP(),i=G.camp,nw=G.rep?[]:Object.keys(C.tw).filter(k=>!CAMP.slice(0,i).some(P=>P.tw[k]));
- chapCard(G.rep?`${ic('restart')}Replay chapter ${i+1}`:`${ic('flag')}Chapter ${i+1}`,`<p class="cname">${C.n}</p><p>${G.rep?'A practice run with 20 hearts and every tower you have unlocked. Your campaign hearts are safe, and your hero keeps all the XP it earns.':C.goal}</p>${nw.length?`<div class="ctw">${nw.map(k=>`<span>${ic('t-'+k)}${TW[k].name}${C.tw[k]>1?`<small>wave ${C.tw[k]}</small>`:''}</span>`).join('')}</div>`:''}<div class="cstat"><span>${ic('heart',1)}${G.lives}</span><span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${ic('wave',1)}${C.waves} waves</span></div>`,
-  [ic('play')+'Start!',()=>{closeOv();banner(C.n,`Build towers, then press <b>${ic('play',1)} Start</b>. To move your hero, tap ${ic('hero0',1)} and then the map.`,{ms:6000})}])}
+ const P=G.pool0||0,rt=G.rec?`${P?`Clear it without losing a heart to win back <b>${pl(P)}</b>. `:''}You play with your own ${pl(G.lives)}. <b>Any you lose are gone too</b>, and wait here to be won back. You can use every tower you have unlocked, and your hero keeps all the XP it earns.`:'A practice run with 20 hearts and every tower you have unlocked. Your campaign hearts are safe, and your hero keeps all the XP it earns.';
+ chapCard(G.rep?(P?`${ic('heart')}Win back ${pl(P)}`:`${ic('restart')}Replay chapter ${i+1}`):`${ic('flag')}Chapter ${i+1}`,`<p class="cname">${C.n}</p><p>${G.rep?rt:C.goal}</p>${nw.length?`<div class="ctw">${nw.map(k=>`<span>${ic('t-'+k)}${TW[k].name}${C.tw[k]>1?`<small>wave ${C.tw[k]}</small>`:''}</span>`).join('')}</div>`:''}<div class="cstat"><span>${ic('heart',1)}${G.lives}</span><span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${ic('wave',1)}${C.waves} waves</span></div>`,
+  [ic('play')+'Start!',()=>{closeOv();banner(C.n,`Build towers, then press <b>${ic('play',1)} Start</b>. To move your hero, tap ${ic('hero0',1)} and then the map.`,{ms:6000})}],G.rec?[ic('back')+'Back to map',()=>{toTitle();openCamp(null,i)}]:null)}
 function chapterWon(){
  G.over=true;const C=CHP(),i=G.camp,lost=(G.rep?20:CS.start)-G.lives,L0=heroLvl(G.xp0||0),x0=G.xp0||0;
  heroXP(lost?20:30);
- if(G.rep){CS.xp=G.hero.xp;saveCS();sfx('win');for(let k=0;k<4;k++)setTimeout(()=>G&&sparkle(Math.random()*COLS,Math.random()*ROWS,['#F0E442','#56B4E9','#CC79A7','#2fd3a0'][k%4],30),k*250);
+ if(G.rep){CS.xp=G.hero.xp;let msg='',won=0;
+  if(G.rec){if(!G.recLost&&G.pool0>0){won=G.pool0;CS.lost[i]-=won;heartsAdd(won)}else if(G.recLost)msg=`You lost ${pl(G.recLost)}. ${G.recLost>1?'They wait':'It waits'} here to be won back (${CS.lost[i]} in all). `;else msg='No hearts lost! ';
+   if(won)msg=`<b>You won back ${pl(won)}!</b> `}
+  saveCS();sfx('win');for(let k=0;k<4;k++)setTimeout(()=>G&&sparkle(Math.random()*COLS,Math.random()*ROWS,['#F0E442','#56B4E9','#CC79A7','#2fd3a0'][k%4],30),k*250);
   const lv=G.hero.lvl>L0?` It reached <b>level ${G.hero.lvl}!</b>`:'';
-  setTimeout(()=>chapCard(`${ic('crown')}Chapter ${i+1} cleared again!`,`<p class="cname">${C.n}</p><p>Your hero got ${G.hero.xp-x0} XP.${lv}</p><div class="cstat"><span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${xpTxt(G.hero.xp)}</span></div>`,[ic('flag')+'Map',()=>{toTitle();openCamp()}],[ic('restart')+'Again',()=>startReplay(i)]),1800);return}
+  setTimeout(()=>chapCard(won?`${ic('heart')}Hearts won back!`:`${ic('crown')}Chapter ${i+1} cleared again!`,`<p class="cname">${C.n}</p><p>${msg}Your hero got ${G.hero.xp-x0} XP.${lv}</p><div class="cstat">${G.rec?`<span>${ic('heart',1)}${curHearts()}</span>`:''}<span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${xpTxt(G.hero.xp)}</span></div>`,[ic('flag')+'Map',()=>{toTitle();openCamp(null,i)}],[ic('restart')+'Again',()=>startReplay(i)]),1800);return}
  G.score+=Math.round((G.lives*30+800)*SM());
  const fin=i+1>=CAMP.length;if(fin)G.score+=Math.round(G.lives*150*SM());
+ if(lost>0&&recOn())CS.lost[i]+=lost;
  Object.assign(CS,{hearts:G.lives,start:G.lives,xp:G.hero.xp,score0:G.score,seen:G.seen,ch:i+1,done:fin?1:0});saveCS();ls.set('sg.campSave',null);
  const rank=fin?recordScore(true):-1;sfx('win');
  for(let k=0;k<6;k++)setTimeout(()=>G&&sparkle(Math.random()*COLS,Math.random()*ROWS,['#F0E442','#56B4E9','#CC79A7','#2fd3a0'][k%4],30),k*250);
  const lv=G.hero.lvl>L0?` It reached <b>level ${G.hero.lvl}!</b>`:'',stat=`<div class="cstat"><span>${ic('heart',1)}${G.lives}</span><span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${ic('star',1)}${G.score.toLocaleString()}</span></div>`;
  setTimeout(()=>{if(fin)chapCard(`${ic('crown')}You beat the campaign!`,`<p class="cname">The Crystal Spire is safe!</p><p>${CAMPD[CS.cd].n} campaign, ${G.lives} hearts left.</p>${stat}<p class="best">${bestMsg(rank)}</p>`,[ic('home')+'Title',toTitle],[ic('trophy')+'High Scores',()=>{toTitle();showScores();openOv('oScores')}]);
-  else chapCard(`${ic('crown')}Chapter ${i+1} cleared!`,`<p class="cname">${C.n}</p><p>${lost>0?`You lost ${lost} heart${lost>1?'s':''}.`:'No hearts lost!'} Your hero got ${G.hero.xp-x0} XP.${lv}</p>${stat}`,[ic('flag')+'Onward!',()=>{toTitle();openCamp(i)}],[ic('home')+'Title',toTitle])},1800)}
+  else chapCard(`${ic('crown')}Chapter ${i+1} cleared!`,`<p class="cname">${C.n}</p><p>${lost>0?`You lost ${pl(lost)}.${recOn()?` Win ${lost>1?'them':'it'} back later from the map.`:''}`:'No hearts lost!'} Your hero got ${G.hero.xp-x0} XP.${lv}</p>${stat}`,[ic('flag')+'Onward!',()=>{toTitle();openCamp(i)}],[ic('home')+'Title',toTitle])},1800)}
 function chapterLost(){
  G.over=true;const i=G.camp;CS.xp=G.hero.xp;
- if(G.rep){saveCS();sfx('lose');setTimeout(()=>chapCard(`${ic('broken')}The crystal fell...`,`<p>It was only a replay, so your campaign hearts are safe. Your hero keeps the XP it earned.</p><div class="cstat"><span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${xpTxt(G.hero.xp)}</span></div>`,[ic('restart')+'Try Again',()=>startReplay(i)],[ic('flag')+'Map',()=>{toTitle();openCamp()}]),900);return}
+ if(G.rep){let msg='It was only a replay, so your campaign hearts are safe.';
+  if(G.rec){// every heart brought is lost (counted as they leaked); keep 5 to carry on, taken from this chapter's stash first
+   const give=Math.max(0,5-curHearts()),take=Math.min(give,CS.lost[i]);CS.lost[i]-=take;heartsAdd(give);
+   msg=`You lost all ${pl(G.h0)} you brought. You keep ${pl(curHearts())} so you can carry on${CS.lost[i]?`, and ${CS.lost[i]} wait here to be won back`:''}.`}
+  saveCS();sfx('lose');setTimeout(()=>chapCard(`${ic('broken')}The crystal fell...`,`<p>${msg} Your hero keeps the XP it earned.</p><div class="cstat">${G.rec?`<span>${ic('heart',1)}${curHearts()}</span>`:''}<span>${ic('hero0',1)}Lv ${G.hero.lvl}</span><span>${xpTxt(G.hero.xp)}</span></div>`,[ic('restart')+'Try Again',()=>startReplay(i)],[ic('flag')+'Map',()=>{toTitle();openCamp(null,i)}]),900);return}
  ls.set('sg.campSave',null);sfx('lose');
  if(CS.cd===3){CS.done=1;saveCS();const rank=recordScore(false);
   setTimeout(()=>chapCard(`${ic('broken')}Campaign over`,`<p>The crystal fell in chapter ${i+1}, <b>${CHP().n}</b>. On Elite there are no retries!</p><div class="cstat"><span>${ic('star',1)}${G.score.toLocaleString()}</span></div><p class="best">${bestMsg(rank)}</p>`,[ic('flag')+'New Campaign',()=>{toTitle();openCamp()}],[ic('home')+'Title',toTitle]),900);return}

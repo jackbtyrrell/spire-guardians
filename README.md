@@ -24,7 +24,8 @@ A magic tower defense game for iPhone and iPad. Shadow monsters pour out of a po
 
   The campaign screen is a world map: each chapter's land has the colours and look of its level, and your hero walks the road to the next one after every win.
   Hearts last the whole campaign: 60 on Easy, 40 on Normal, 20 on Hard. Run out and you play that chapter again. **Elite** gives you 20 hearts, tougher monsters and no retries.
-- **A hero:** the Spire Knight. Tap its button, then tap the map to move it. It fights and holds up monsters on the road (one at a time, more as it levels up). It starts out weak and levels up slowly, learning new powers (Shockwave, Rally, Hero's Eye, Blade Storm and Legend). Replay cleared chapters from the map to train it: replays have their own 20 hearts, so your campaign hearts are safe.
+  Hearts you lose wait on the map at the chapter where you lost them. Replay that chapter without losing a heart to win them back. Replays use your real hearts and every tower you have unlocked so far, so lose more and they wait there too. (Elite replays are practice runs with their own 20 hearts.)
+- **A hero:** the Spire Knight. Tap its button, then tap the map to move it. It fights and holds up monsters on the road (one at a time, more as it levels up). It starts out weak and levels up slowly, learning new powers (Shockwave, Rally, Hero's Eye, Blade Storm and Legend). Replay cleared chapters from the map to train it: it keeps every bit of XP it earns.
 - **5 Free Play maps:** Moonlit Meadow, Crystal Caves, Twin Falls, Ember Rift and Void Spiral, each harder than the last.
 - **3 difficulties:** Easy, Normal and Hard. Harder modes give more points. On Normal and Hard, monsters adapt to the tower type that does most of the work.
 - **13 towers:** you start with Magic Bolt, Lightning and Fire, and a new one unlocks every 2 waves.
