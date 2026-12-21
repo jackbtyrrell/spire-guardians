@@ -150,6 +150,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 #sWave.pulse b{animation:wpulse .9s ease-out}
 @keyframes wpulse{0%{color:#F0E442;text-shadow:0 0 8px #F0E442}100%{color:inherit;text-shadow:none}}
 #titleArt{width:160px;height:160px;display:block;margin:-6px auto -4px}
+#ver{margin:-6px 0 8px;font-family:var(--px);font-size:7px;color:#6f66a3}
 #credit{margin:0 0 10px;font-size:10px;letter-spacing:2px;color:var(--gold);text-shadow:0 2px 0 var(--ol);opacity:0;animation:creditIn 1.2s .6s ease-out forwards,creditGlow 2.6s 1.8s steps(2) infinite}
 @keyframes creditIn{from{opacity:0;transform:translateY(10px);letter-spacing:8px}to{opacity:1;transform:none;letter-spacing:2px}}
 @keyframes creditGlow{50%{color:#fff7b0;text-shadow:0 2px 0 #b98cff}}
@@ -229,6 +230,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <canvas id="titleArt" width="32" height="32"></canvas>
   <h1>Spire<br>Guardians</h1>
   <div id="credit">Made by Jack T</div>
+  <div id="ver">Version 16</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tCamp"><i class="ic i-flag"></i>Campaign</button>
   <button class="big alt" id="tCont" style="display:none"><i class="ic i-resume"></i>Continue</button>
@@ -288,7 +290,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <ul>
    <li>Six chapters, each on its own map with its own problem to beat: invisible monsters, tough and fast monsters, bats that fly around your towers, splitters and healers, and then the Shadow Titan.</li>
    <li>Your <b>hearts</b> carry on from chapter to chapter: 60 on Easy, 40 on Normal, 20 on Hard. Lose them all and you play that chapter again. <b>Elite</b> gives you 20 hearts for the whole campaign and no retries!</li>
-   <li><i class="ic i-hero0 x1"></i> Your hero, the <b>Spire Knight</b>, fights by your side. Tap its button next to your towers, then tap the map to move it. Standing on the road, it blocks monsters. It starts out weak. It levels up over the whole campaign, and you can replay cleared chapters to train it. It learns new powers: <b>Shockwave</b>, <b>Rally</b>, <b>Hero's Eye</b> (sees invisible monsters), <b>Blade Storm</b> and <b>Legend</b>.</li>
+   <li><i class="ic i-hero0 x1"></i> Your hero, the <b>Spire Knight</b>, fights by your side. Tap its button next to your towers, then tap the map to move it. Standing on the road, it holds up one monster at a time (more as it levels up). It starts out weak. It levels up over the whole campaign, and you can replay cleared chapters to train it. It learns new powers: <b>Shockwave</b>, <b>Rally</b>, <b>Hero's Eye</b> (sees invisible monsters), <b>Blade Storm</b> and <b>Legend</b>.</li>
   </ul>
   <h3><i class="ic i-sparkle"></i>Magic Combos</h3>
   <ul>
@@ -496,9 +498,9 @@ const CAMPD=[{n:'Easy',d:0,hearts:60,ic:'easy',info:'60 hearts for the whole cam
  {n:'Hard',d:2,hearts:20,ic:'hard',info:'20 hearts and tougher monsters. Lose them all and you play that chapter again.'},
  {n:'Elite',d:2,hearts:20,ic:'crown',elite:1,info:'20 hearts, the toughest monsters and <b>no retries</b>. Lose them all and the campaign is over!'}];
 // the hero walks where you tap, fights monsters close to it, and blocks the road when it stands on it
-const HERO={name:'Spire Knight',spd:2.4,r:1.3,hp:140,dmg:5,rate:1.25,re:10};
+const HERO={name:'Spire Knight',spd:2.4,r:1.3,hp:140,dmg:4,rate:1.25,re:10};
 const HPOW={2:{n:'Shockwave',d:'Every few seconds a blast stuns monsters close by.'},4:{n:'Rally',d:'Towers near the hero shoot 25% faster.'},6:{n:"Hero's Eye",d:'Sees invisible monsters, and so do towers near the hero.'},8:{n:'Blade Storm',d:'Each swing hits every monster in reach.'},10:{n:'Legend',d:'Golden armor: +50% damage and health.'}};
-const XPN=[0,0,40,105,195,310,450,615,805,1020,1260];// XP needed for each level
+const XPN=[0,0,80,210,390,620,900,1230,1610,2040,2520];// XP needed for each level
 const xpTxt=xp=>{const L=heroLvl(xp);return L>=10?'MAX':`${Math.floor(xp)}/${XPN[L+1]} XP`};
 const heroLvl=xp=>{let L=1;while(L<10&&xp>=XPN[L+1])L++;return L};
 const heroMax=L=>Math.round(HERO.hp*(1+.3*(L-1))*(L>=10?1.5:1));
@@ -615,9 +617,10 @@ const fieldClear=()=>G.waves.length===0&&G.enemies.length===0;
 function mkTower(k,c,r){return{id:++TID,k,c,r,x:c+.5,y:r+.5,up:{},cd:0,mode:TW[k].snipe?2:0,spent:TW[k].cost,ramp:{},beams:[],mins:[],buf:null,ad:null,fireT:0}}
 const lvl=(t,u)=>t.up[u]||0;
 const totalLvl=t=>Object.values(t.up).reduce((a,b)=>a+b,0);
+const TDM=.75;// all tower damage
 function stats(t){
  const D=TW[t.k],b=t.buf||{rate:1,dmg:1,range:1};
- const pth=pathOf(t),dm=(1+.35*lvl(t,'dmg'))*(1+.5*lvl(t,'frost'))*(1+(pth?.1*lvl(t,pth):0))*b.dmg;
+ const pth=pathOf(t),dm=TDM*(1+.35*lvl(t,'dmg'))*(1+.5*lvl(t,'frost'))*(1+(pth?.1*lvl(t,pth):0))*b.dmg;
  return{range:D.range*(1+.12*lvl(t,'range'))*(D.aura||D.eco?1:b.range)*(t.leg&&D.aura?1.4:1),rate:(D.rate||0)*(1+.25*lvl(t,'speed'))*b.rate,dmg:(D.dmg||0)*dm,dmgMul:dm,
   n:1+lvl(t,'multi'),splash:(D.splash||0)+(lvl(t,'boom')?.35+.25*lvl(t,'boom'):0),bounce:lvl(t,'bounce'),pierce:(D.pierce||0)+lvl(t,'pierce'),crit:(D.crit||0)+.1*lvl(t,'crit'),critX:(D.critX||3)+15*lvl(t,'head'),
   focusCap:3+1.5*lvl(t,'focus'),focusRate:.8+.3*lvl(t,'focus'),slow:Math.min(.8,(D.slow||0)+.08*lvl(t,'frost')),frzDur:1.3+.4*lvl(t,'deep'),chillNeed:lvl(t,'deep')?2:3};
@@ -872,7 +875,7 @@ function step(dt){
   t.mins.forEach((m,i)=>{
    const ch=!!t.leg&&i===0;m.champ=ch;
    if(m.hp<=0){m.re-=dt;if(m.re<=0&&t.ad!=null){m.max=90*(1+.6*gl)*wm*(ch?5:1);m.hp=m.max;m.d=Math.max(.8,Math.min(MP.len-.4,t.ad+GOFF[i%4]));const p=posAt(m.d);sparkle(p.x,p.y,'#56e39f',10)}return}
-   const dps=14*(1+.6*gl)*wm*(t.buf?t.buf.dmg:1)*(ch?2.5:1);let foe=null;
+   const dps=TDM*14*(1+.6*gl)*wm*(t.buf?t.buf.dmg:1)*(ch?2.5:1);let foe=null;
    for(const e of G.enemies){if(e.dead||e.def.fly)continue;const g=m.d-e.d;if(g>=-.05&&g<=(ch?.45:.34)){e.blk=m;if(!foe||e.d>foe.d)foe=e}}
    if(ch){// the Champion smashes everything close to it, bats too
     const p=posAt(m.d);let n=0;for(const e of G.enemies){if(e.dead)continue;if(e.blk===m||Math.hypot(e.x-p.x,e.y-p.y)<=1){dot(e,dps*dt,'summon');n++}}
@@ -964,7 +967,9 @@ function stepHero(dt){
  h.moving=d>.02;if(h.moving){if(d<=st){h.x=h.tx;h.y=h.ty}else{h.x+=dx/d*st;h.y+=dy/d*st}if(Math.abs(dx)>.05)h.face=dx>0?1:-1;h.walk+=dt}
  // standing on the road, it blocks ground monsters
  h.rd=null;if(!h.moving){let bd=.5;for(const q of MP.samples){const dd=Math.hypot(q.x-h.x,q.y-h.y);if(dd<bd){bd=dd;h.rd=q.d}}}
- let hurt=0;if(h.rd!=null)for(const e of G.enemies){if(e.dead||e.def.fly||e.blk)continue;const g=h.rd-e.d;if(g>=-.05&&g<=.36){e.blk=h;hurt+=e.atk}}
+ // it holds 1 monster (2 from level 4, 3 from level 8); the rest walk past
+ let hurt=0;if(h.rd!=null){const cap=L>=8?3:L>=4?2:1,cand=[],hd=h.held||new Set();for(const e of G.enemies){if(e.dead||e.def.fly||e.blk)continue;const g=h.rd-e.d;if(g>=-.05&&g<=.36)cand.push(e)}
+  cand.sort((a,b)=>(hd.has(b.id)-hd.has(a.id))||(b.d-a.d));const now=cand.slice(0,cap);h.held=new Set(now.map(e=>e.id));for(const e of now){e.blk=h;hurt+=e.atk}}else h.held=null;
  if(hurt){h.hp-=hurt*dt;h.calm=0}else{h.calm+=dt;if(h.calm>2)h.hp=Math.min(h.max,h.hp+h.max*.05*dt)}
  if(h.hp<=0){h.down=HERO.re;h.moving=false;burst(h.x,h.y,'#ffd96a',16);pop(h.x,h.y-.6,'OUCH!','#ff8fa3');sfx('leak');for(const e of G.enemies)if(e.blk===h)e.blk=null;if(ui.hero){ui.hero=false;refreshPanel()}return}
  // sword
@@ -1548,7 +1553,7 @@ function heroBtn(){const h=G&&G.hero;if(!h)return;const b=$('#bar .tb.hero');if(
  b.classList.toggle('sel',!!ui.hero);b.classList.toggle('down',h.down>0);b.querySelector('.c').textContent=h.down>0?Math.ceil(h.down)+'s':'Lv '+h.lvl;b.querySelector('.hp i').style.width=(h.down>0?0:Math.round(h.hp/h.max*100))+'%'}
 function tapHero(){const h=G&&G.hero;if(!h)return;ui.sel=null;ui.buildSel=null;ui.preview=null;
  if(h.down>0){ui.hero=false;tip(`${ic('hero0',1)} The <b>${HERO.name}</b> is resting. Back in ${Math.ceil(h.down)}s.`);refreshPanel();return}
- ui.hero=!ui.hero;if(ui.hero)tip(`${ic('hero0',1)} <b>${HERO.name}, level ${h.lvl}.</b> Tap the map to move it. On the road it blocks monsters.`,5000);refreshPanel()}
+ ui.hero=!ui.hero;if(ui.hero)tip(`${ic('hero0',1)} <b>${HERO.name}, level ${h.lvl}.</b> Tap the map to move it. On the road it holds up monsters.`,5000);refreshPanel()}
 // pop-up: tower tips and news. It sits in the strip between the top bar and the map, never on the
 // map, then fades away. With no strip it covers the top bar for a moment, and any tap hides it
 const popEl=$('#pop'),banQ=[];let popK='',popTm=0,popMode='';
