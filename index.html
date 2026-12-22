@@ -40,9 +40,10 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 #top{grid-area:top;display:flex;align-items:center;gap:8px;padding:7px 8px 5px;font-size:10px}
 #top .st{white-space:nowrap;display:flex;align-items:center;gap:5px}
 #top .sp{flex:1}
-#top button{min-width:40px;height:34px;padding:0 8px;font-size:10px;display:flex;align-items:center;justify-content:center}
+#top button{flex:none;white-space:nowrap;min-width:40px;height:34px;padding:0 8px;font-size:10px;display:flex;align-items:center;justify-content:center}
 @media (max-width:430px){#top{font-size:8px;gap:4px;padding:6px 6px 4px}#top .st{gap:3px}#top button{min-width:30px;height:30px;padding:0 5px}}
-@media (max-width:340px){#top{gap:3px;padding:6px 4px 4px}}
+@media (max-width:385px){#sScore{display:none!important}}
+@media (max-width:340px){#top{gap:3px;padding:6px 4px 4px}#top button{padding:0 3px}#top #bNext{min-width:54px}}
 #stage{grid-area:stage;position:relative;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
 #cv{display:block;touch-action:none;box-shadow:0 0 0 3px var(--ol),0 0 0 5px #2a2160}
 #panel{grid-area:panel;padding:6px 8px 8px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:auto}
@@ -210,12 +211,12 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 <body>
 <div id="app">
  <div id="top">
+  <button id="bNext"><i class="ic i-play"></i><span>Start</span></button>
   <span class="st" id="sLives"><i class="ic i-heart"></i><b>20</b></span>
   <span class="st" id="sGold"><i class="ic i-coin"></i><b>150</b></span>
   <span class="st" id="sWave"><i class="ic i-wave"></i><b>0/30</b></span>
   <span class="sp"></span>
   <span class="st" id="sScore"><i class="ic i-star"></i><b>0</b></span>
-  <button id="bNext"><i class="ic i-play"></i><span>Start</span></button>
   <button id="bSpd" aria-label="Game speed">1×</button>
   <button id="bPause" aria-label="Pause"><i class="ic i-pause"></i></button>
   <div id="pop" role="status" aria-live="polite"></div>
@@ -233,7 +234,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <canvas id="titleArt" width="32" height="32"></canvas>
   <h1>Spire<br>Guardians</h1>
   <div id="credit">Made by Jack T</div>
-  <div id="ver">Version 19, tuned test</div>
+  <div id="ver">Version 19, tuned test 2</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tCamp"><i class="ic i-flag"></i>Campaign</button>
   <button class="big alt" id="tCont" style="display:none"><i class="ic i-resume"></i>Continue</button>
@@ -348,7 +349,7 @@ const MAPS=[
  // campaign only
  {name:"Titan's Throne",stars:5,hp:1.3,sc:1.6,camp:1,pts:[[6,-1],[6,2],[1,2],[1,6],[10,6],[10,10],[4,10],[4,12]],g1:'#2a0f1c',g2:'#160610',path:'#4a2238',edge:'#ff5f7a',deco:'#ff8fa3',blurb:'Where the Shadow Titan waits.'},
 ];
-const DIFFS=[{name:'Easy',hp:.6,gold:1.15,sc:.6},{name:'Normal',hp:1,gold:1,sc:1},{name:'Hard',hp:1.35,gold:.9,sc:1.6}];
+const DIFFS=[{name:'Easy',hp:.6,gold:1.3,start:1.25,sc:.6},{name:'Normal',hp:1,gold:1,sc:1},{name:'Hard',hp:1.35,gold:.9,sc:1.6}];
 
 const TW={
  bolt:{name:'Magic Bolt',cost:50,unlock:1,col:'#CC79A7',range:2.6,rate:1.6,dmg:9,proj:9,magic:1,desc:'Fast magic zaps at one monster.'},
@@ -473,7 +474,8 @@ function applyTrait(e,tr,boss){e.trait=tr;
  if(tr==='blink'){e.blink=BLINK.every;e.blinkCd=3;e.hp*=1.1}
  e.max=e.hp}
 const bossName=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].boss:EN.boss.name;
-const bossInfo=()=>G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].info:'The final boss. Huge and armored!';
+// the Phantom Titan gets no tip on purpose: players work out for themselves how to see it
+const bossInfo=()=>G.bossTrait==='phantom'?'':G.bossTrait&&TRAITS[G.bossTrait]?TRAITS[G.bossTrait].info:'The final boss. Huge and armored!';
 const DEBUT={blob:1,imp:3,bat:5,brute:7,ghost:9,split:11,inv:15,heal:17};
 const UNIT={blob:1,imp:.7,bat:1.2,brute:3.5,ghost:1.3,split:2,heal:2.5,inv:2};
 const GAP={blob:.8,imp:.45,bat:.5,brute:1.6,ghost:.9,split:1.2,heal:1.5,inv:1};
@@ -601,7 +603,7 @@ function newGame(mapI,diff,o){
   towers:[],enemies:[],waves:[],proj:[],parts:[],texts:[],bolts:[],booms:[],zones:[],
   unl:Object.keys(TW).filter(k=>TW[k].unlock<=1),seen:{},dmgBy:{},share:{},adapt:{},flash:0,seed:1+(Math.random()*1e6|0),bossTrait:Math.random()<.35?'classic':TRAITK[Math.random()*TRAITK.length|0]};
  ui.fresh.clear();
- if(o){const C=CAMP[o.ch];Object.assign(G,{camp:o.ch,cd:o.cd,rep:!!o.rep,off:C.off,gold:C.gold,lives:o.hearts,score:o.score||0,seen:Object.assign({},o.seen)});G.unl=ORDER.filter(k=>unlockAt(k)<=1);G.hero=mkHero(o.xp||0);G.xp0=o.xp||0;
+ if(o){const C=CAMP[o.ch];Object.assign(G,{camp:o.ch,cd:o.cd,rep:!!o.rep,off:C.off,gold:Math.round(C.gold*(DIFFS[diff].start||1)/5)*5,lives:o.hearts,score:o.score||0,seen:Object.assign({},o.seen)});G.unl=ORDER.filter(k=>unlockAt(k)<=1);G.hero=mkHero(o.xp||0);G.xp0=o.xp||0;
   if(!o.rep)campUnl(G.unl);
   if(o.ch>0&&!o.rep)for(const k in C.tw)if(C.tw[k]===1)ui.fresh.add(k)}
  ui.buildSel=null;ui.preview=null;ui.sel=null;ui.hero=false;fxReset();popClear();
@@ -708,7 +710,7 @@ function callWave(){
  if(early){const b=Math.round((8+n)*DF().gold);G.gold+=b;addText(MP.end.x,MP.end.y-1,'Early bonus +'+b,'#F0C94A')}
  sfx('wave');const sw=$('#sWave');sw.classList.remove('pulse');void sw.offsetWidth;sw.classList.add('pulse');
  const fin=G.wave===LAST(),guard=fin&&G.camp!=null&&!CHP().final,lbl=guard?'Guardian wave!':fin?'Final wave!':big?'Big wave!':'Wave '+G.wave,red=big||fin;
- if(debut==='boss'){G.seen.boss=1;banner(lbl,`${ic('skull',1)} <b>${bossName()}:</b> ${bossInfo()}`,{red})}
+ if(debut==='boss'){G.seen.boss=1;banner(lbl,`${ic('skull',1)} <b>${bossName()}${bossInfo()?':':'!'}</b> ${bossInfo()}`,{red})}
  else if(guard)banner(lbl,`${ic('crown',1)} <b>${CHP().boss.name}</b> leads this wave. Beat it to win the chapter!`,{red:1,ms:5000});
  else if(debut&&!G.seen[debut]){G.seen[debut]=1;const E=EN[debut],dg=debut==='bat'&&G.camp!=null&&CHP().dodge;banner(lbl,`New monster: ${ic(debut+'0',1)} <b>${E.name}.</b> ${dg?'Flies around your towers! Use far-shooting towers.':E.info}`,{red,ms:dg?6000:0})}
  else if(big)banner(lbl,'Lots of monsters and an elite. Clear it for double gold!',{red:1});
@@ -1691,7 +1693,7 @@ let lastHud='';
 function hud(){
  if(!G)return;
  const h=G.lives+'|'+G.gold+'|'+G.wave+'|'+G.score+'|'+G.speed;
- if(h!==lastHud){lastHud=h;$('#sLives b').textContent=G.lives;$('#sGold b').textContent=G.gold;$('#sWave b').textContent=G.wave+'/'+LAST();$('#sScore b').textContent=G.score.toLocaleString();$('#bSpd').textContent=G.speed+'×';refreshBar();if(ui.sel)refreshUp()}
+ if(h!==lastHud){lastHud=h;$('#sLives b').textContent=G.lives;$('#sGold b').textContent=G.gold;$('#sWave b').textContent=G.wave+'/'+LAST();$('#sScore b').textContent=G.score>=1e5&&innerWidth<=430&&innerWidth<innerHeight?(G.score>=1e6?Math.floor(G.score/1e5)/10+'M':Math.floor(G.score/1000)+'k'):G.score.toLocaleString();$('#bSpd').textContent=G.speed+'×';refreshBar();if(ui.sel)refreshUp()}
  const nb=$('#bNext');let key,html,lab;
  if(G.wave>=LAST()){key=lab=G.over?'Done':'Final';html=ic('play')+'<span>'+key+'</span>'}
  else if(G.wave===0){key='s';lab='Start wave 1';html=ic('play')+'<span>Start</span>'}
