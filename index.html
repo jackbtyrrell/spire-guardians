@@ -233,7 +233,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <canvas id="titleArt" width="32" height="32"></canvas>
   <h1>Spire<br>Guardians</h1>
   <div id="credit">Made by Jack T</div>
-  <div id="ver">Version 19</div>
+  <div id="ver">Version 19, tuned test</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tCamp"><i class="ic i-flag"></i>Campaign</button>
   <button class="big alt" id="tCont" style="display:none"><i class="ic i-resume"></i>Continue</button>
@@ -465,7 +465,7 @@ const HEX={every:4.5,r:2,stop:2.5};
 const BLINK={every:5,r:2.6,max:4.5,warn:.7};
 function applyTrait(e,tr,boss){e.trait=tr;
  if(tr==='armored'){e.armor+=boss?7:5;if(boss)e.hp*=.85}
- if(tr==='swift'){e.spd*=boss?1.5:1.6;if(boss)e.hp*=.75}
+ if(tr==='swift'){e.spd*=boss?1.25:1.6;if(boss)e.hp*=.75}
  if(tr==='phantom'){e.inv=true;if(boss)e.hp*=.85}
  if(tr==='brood'){e.brood=boss?3.5:4;e.broodN=boss?3:2;if(boss)e.hp*=.75}
  if(tr==='tough'){e.hp*=boss?1.25:1.6;if(boss)e.spd*=.85}
@@ -488,13 +488,13 @@ const CAMP=[
   boss:{type:'brute',trait:'armored',name:'Iron Brute'},goal:'Monsters are coming for the Crystal Spire! Build towers next to the road, upgrade them, and stop 10 waves.'},
  {n:'The Unseen',tag:'Invisible monsters',map:1,waves:10,off:5,gold:525,amt:1.3,tw:{shadow:1,rune:2,poison:6},mon:{blob:1,inv:2,ghost:4,imp:5},focus:['inv','ghost'],el:['phantom'],elFrom:5,fog:1,
   boss:{type:'ghost',trait:'phantom',name:'Phantom King'},goal:'These monsters are <b>invisible</b> most of the time, and towers only hit what they can see. <b>Shadow Curse</b> always sees them. A <b>Rune Circle</b> with <b>True Sight</b> helps towers near it see them too.'},
- {n:'Stampede',tag:'Tough and fast monsters',map:2,waves:10,off:9,gold:800,amt:1.3,tw:{stone:1,wind:4},mon:{imp:1,brute:1,blob:3,split:7},focus:['imp','brute'],el:['swift','tough'],elFrom:3,rush:1.15,
+ {n:'Stampede',tag:'Tough and fast monsters',map:2,waves:10,tough:[0.75, 1.15],off:9,gold:800,amt:1.3,tw:{stone:1,wind:4},mon:{imp:1,brute:1,blob:3,split:7},focus:['imp','brute'],el:['swift','tough'],elFrom:3,rush:1.15,
   boss:{type:'brute',trait:'swift',name:'Stampede King'},goal:'Tough and <b>fast</b> monsters charge in! Slow them with <b>Frost Nova</b>, stun them with <b>Stone Golem</b> and blow them back with <b>Wind</b>.'},
- {n:'Bat Storm',tag:'Bats that fly around towers',map:3,waves:10,off:12,gold:1150,amt:1.3,tw:{sun:3},mon:{bat:1,blob:1,imp:4,ghost:6},focus:['bat'],el:['tough','swift'],elFrom:5,dodge:1,
+ {n:'Bat Storm',tag:'Bats that fly around towers',map:3,waves:10,tough:[0.5, 2],off:12,gold:1150,amt:1.3,tw:{sun:3},mon:{bat:1,blob:1,imp:4,ghost:6},focus:['bat'],el:['tough','swift'],elFrom:5,dodge:1,
   boss:{type:'bat',trait:'tough',name:'Bat Queen'},goal:'Bats fly <b>around your towers</b> to reach the crystal! Spread towers all over the map, and use far-shooting towers and <b>Lightning</b> to catch them.'},
- {n:'The Hive',tag:'Splitters, healers, spawners',map:4,waves:10,off:14,gold:1600,amt:1.25,tw:{summon:1},mon:{split:1,heal:2,blob:1,brute:4,inv:6},focus:['split'],el:['brood','blink','hex'],elFrom:3,
+ {n:'The Hive',tag:'Splitters, healers, spawners',map:4,waves:10,tough:[0.7, 1.3],off:14,gold:1600,amt:1.25,tw:{summon:1},mon:{split:1,heal:2,blob:1,brute:4,inv:6},focus:['split'],el:['brood','blink','hex'],elFrom:3,
   boss:{type:'split',trait:'brood',name:'Hive Mother'},goal:'Splitters, healers and spawners fill the road. Beat the <b>healers</b> first, and use towers that hit lots of monsters at once.'},
- {n:"Titan's Throne",tag:'The final boss',map:5,waves:12,off:17,gold:2800,amt:1.2,tw:{},mon:{blob:1,imp:1,brute:1,ghost:2,bat:3,split:4,heal:5,inv:6},focus:[],el:['armored','swift','phantom','brood','tough','blink','hex'],elFrom:2,final:1,
+ {n:"Titan's Throne",tag:'The final boss',map:5,waves:12,bossHp:0.65,tough:[1, 1.25],off:17,gold:2800,amt:1.2,tw:{},mon:{blob:1,imp:1,brute:1,ghost:2,bat:3,split:4,heal:5,inv:6},focus:[],el:['armored','swift','phantom','brood','tough','blink','hex'],elFrom:2,final:1,
   goal:'Every kind of monster, and then the <b>Shadow Titan</b> itself on wave 12. Use everything you have learned!'},
 ];
 const CAMPD=[{n:'Easy',d:0,hearts:60,ic:'easy',info:'60 hearts for the whole campaign. Lose them all and you play that chapter again.'},
@@ -584,8 +584,10 @@ const SM=()=>DIFFS[G.diff].sc*MAPS[G.map].sc*(G.cd===3?1.3:1);
 let HPX=1;// extra monster health for testing
 // monsters have double health early on, easing to +50% by the last waves
 const hpBoost=n=>2-.5*Math.min(1,Math.max(0,(n-1)/28));
-const hpMul=n=>HPX*hpBoost(n)*(1+.12*(n-1)+.005*(n-1)*(n-1))*DIFFS[G.diff].hp*(G.camp!=null?(G.cd===3?1.12:1):MAPS[G.map].hp);
+const hpMul=n=>HPX*hpBoost(n)*(1+.12*(n-1)+.005*(n-1)*(n-1))*DIFFS[G.diff].hp*(G.camp!=null?(G.cd===3?1.12:1)*toughAt(n):MAPS[G.map].hp);
 const CHP=()=>CAMP[G.camp];
+// tough: monster health at the chapter's first and last wave (steady climb in between)
+const toughAt=n=>{const C=CHP(),t=C.tough;return t?t[0]+(t[1]-t[0])*Math.max(0,Math.min(1,(n-(G.off||0)-1)/(C.waves-1))):1};
 const LAST=()=>G.camp!=null?CAMP[G.camp].waves:30;
 const effW=()=>G.wave+(G.off||0);// how strong this wave's monsters are
 // the wave a tower unlocks on (99: not in this chapter)
@@ -609,6 +611,10 @@ function newGame(mapI,diff,o){
 function snapshot(){return{v:1,camp:G.camp,cd:G.cd,hxp:G.hero?G.hero.xp:0,map:G.map,diff:G.diff,gold:G.gold,lives:G.lives,wave:G.wave,cleared:G.cleared,retry:G.retry,score:G.score,unl:G.unl,seen:G.seen,seed:G.seed,bossTrait:G.bossTrait,share:G.share,adapt:G.adapt,
  towers:G.towers.map(t=>({k:t.k,c:t.c,r:t.r,up:t.up,mode:t.mode,spent:t.spent,leg:t.leg||0}))}}
 function save(){if(G&&!G.over&&!G.rep&&fieldClear()){ls.set(G.camp!=null?'sg.campSave':'sg.save2',snapshot());ls.set('sg.last',G.camp!=null?'camp':'free')}}
+// hearts lost in the middle of a wave go into the save right away, so quitting and pressing Continue can't undo them
+function saveHearts(){if(!G||G.over||G.rep)return;const k=G.camp!=null?'sg.campSave':'sg.save2',s=ls.get(k,null);if(!s||(G.camp!=null&&s.camp!==G.camp))return;
+ // Free Play at 0 hearts: the second chance is used up, even if you quit before pressing the button
+ s.lives=G.lives>0?G.lives:10;s.retry=G.retry;ls.set(k,s)}
 // portrait: give the panel the height of its tallest view (the upgrade view), so the board
 // keeps the same size and place when a tower is tapped
 let resvKey='';
@@ -695,6 +701,7 @@ function makeCampWave(i,n){
 }
 function callWave(){
  if(!G||G.over||G.wave>=LAST())return;
+ save();// so there is always a save to keep lost hearts in
  const early=G.waves.length>0||G.enemies.length>0;
  G.wave++;const n=effW(),{q,debut,big}=makeWave(n);
  G.waves.push({n,i:G.wave,q,t:0,alive:0,big});G.bigW=!!big;
@@ -711,7 +718,7 @@ function spawn(type,w,d=0,elite=null,guard=null){
  const def=EN[type],hm=hpMul(w.n),hp=def.hp*hm;
  const e={id:++EID,type,def,hp,max:hp,d,spd:def.spd*(1+.012*w.n),w,atk:def.atk*Math.sqrt(hm),x:0,y:0,prog:0,
   slowT:0,slowA:0,frz:0,stun:0,burnT:0,burnD:0,poisT:0,poisD:0,curse:0,chillN:0,chillT:0,hcd:2,scd:4,blk:null,rev:false,hitT:0,cb:{},ph:Math.random()*6,armor:def.armor||0,inv:!!def.inv,lives:def.lives,goldM:1};
- if(def.boss){e.name=bossName();if(G.bossTrait&&TRAITS[G.bossTrait])applyTrait(e,G.bossTrait,true)}
+ if(def.boss){if(G.camp!=null&&CHP().bossHp)e.hp=e.max=e.hp*CHP().bossHp;e.name=bossName();if(G.bossTrait&&TRAITS[G.bossTrait])applyTrait(e,G.bossTrait,true)}
  if(G.camp!=null){const C=CHP();if(C.rush)e.spd*=C.rush;if(C.dodge&&def.fly){e.dodge=1;e.off=0;e.offT=0}}
  if(elite){applyTrait(e,elite,false);e.hp*=2.5;e.max=e.hp;e.elite=true;e.goldM=5;e.lives=def.lives+1;
   if(!G.seen.elite){G.seen.elite=1;banner('Elite!',`${ic('crown',1)} Monsters with a crown have a special power and drop lots of gold.`)}
@@ -728,7 +735,7 @@ function setPos(e){
 // Bat Storm: bats fly toward the crystal but swerve sideways around towers. o = how far to the side
 function dodgeAt(d,o){const L=MP.flyLen,f=Math.min(1,Math.max(0,d)/L),ux=(MP.end.x-MP.start.x)/L,uy=(MP.end.y-MP.start.y)/L,k=Math.max(0,Math.min(1,(L-d)/2.5));
  return{x:MP.start.x+(MP.end.x-MP.start.x)*f-uy*o*k,y:MP.start.y+(MP.end.y-MP.start.y)*f+ux*o*k}}
-const BATR=2;
+const BATR=1;
 function steer(e,dt){
  e.st=(e.st||0)-dt;
  if(e.st<=0){e.st=.2;const la=e.d+1.3;let best=e.offT,bv=1e9;
@@ -971,6 +978,7 @@ function step(dt){
 function leak(e){
  e.dead=true;G.leaks=G.leaks||{};G.leaks[e.type+'@'+e.w.n]=(G.leaks[e.type+'@'+e.w.n]||0)+e.lives;e.w.alive--;const lv0=G.lives;G.lives=Math.max(0,G.lives-e.lives);if(G.rec&&!G.over&&lv0>G.lives)recLeak(lv0-G.lives);G.hurt=.5;sfx('leak');hitStop(.05,.3);impStar(MP.end.x,MP.end.y,9,'#ff3d6e',.14);burst(MP.end.x,MP.end.y,'#ff5f7a',12);
  if(G.lives<=0&&!G.over){if(G.camp!=null)chapterLost();else if(!G.retry){G.retry=true;openOv('oRetry')}else gameOver()}
+ saveHearts();
 }
 // ---------------- hero ----------------
 const HERO_D={k:'hero',col:'#ffd96a'};
@@ -1736,7 +1744,7 @@ $('#tHelp').onclick=()=>openOv('oHelp');$('#pHelp').onclick=()=>openOv('oHelp');
 $('#pRes').onclick=closeOv;
 $('#pRestart').onclick=()=>{if(G.camp!=null){if(G.rep)startReplay(G.camp);else startChapter();return}const m=G.map,d=G.diff;ls.set('sg.save2',null);newGame(m,d);closeOv()};
 $('#pQuit').onclick=()=>{toTitle()};
-$('#rGo').onclick=()=>{G.lives=10;for(const e of G.enemies){e.d=Math.max(0,e.d-5);setPos(e)}G.flash=.5;G.flashCol='#9fe6ff';sparkle(MP.end.x,MP.end.y,'#9fe6ff',40);sfx('freeze');closeOv()};
+$('#rGo').onclick=()=>{G.lives=10;saveHearts();for(const e of G.enemies){e.d=Math.max(0,e.d-5);setPos(e)}G.flash=.5;G.flashCol='#9fe6ff';sparkle(MP.end.x,MP.end.y,'#9fe6ff',40);sfx('freeze');closeOv()};
 $('#eAgain').onclick=()=>{const m=G.map,d=G.diff;newGame(m,d);closeOv()};
 $('#eTitleB').onclick=toTitle;
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{prefs.diff=+b.dataset.d;savePrefs();document.querySelectorAll('#diffSeg button').forEach(x=>x.classList.toggle('on',x===b))});
