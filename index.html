@@ -71,6 +71,8 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
 .uh .nm b{display:block;font-size:10px;line-height:1.5}
 .uh .nm small{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uh .nm small .ic{margin:-2px 2px 0 0}
+/* sideways screens and phones: the stats get a full row of their own under the name and buttons, so nothing is cut off */
+@media (orientation:landscape),(max-width:699px){.uh .nm{display:contents}.uh .nm b{flex:1;min-width:0}.uh .nm small{order:9;flex:0 0 100%;white-space:normal;overflow:visible;font-size:13px;line-height:1.5}}
 .uh button{height:38px;padding:0 7px;font-size:8px;display:flex;align-items:center;gap:5px}
 #uSell{color:#ffcf7a}
 #ug{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
@@ -100,7 +102,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
  #panel{padding:5px 7px 7px;gap:5px}
  #bar{gap:4px}.tb{padding:4px 0 3px}.tb canvas{width:28px;height:35px}
  #upv{gap:5px}.uh{gap:4px}.uh canvas{width:24px;height:30px}.uh button{height:32px}
- .uh .nm b{font-size:9px;line-height:1.4}.uh .nm small{font-size:10.5px}
+ .uh .nm b{font-size:9px;line-height:1.4}.uh .nm small{font-size:12px;line-height:1.3}
  #ug{gap:4px}
  .ub{height:40px;padding:3px 5px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:5px;row-gap:1px;align-items:center;justify-items:start;text-align:left}
  .ub>.ic{grid-row:1 / span 2;--is:1.5}
@@ -234,7 +236,7 @@ h1,h2,h3,.big,#bNext,#top,.tb .c,.ub .c,.uh button,.uh .nm b,.seg button,.mapb b
   <canvas id="titleArt" width="32" height="32"></canvas>
   <h1>Spire<br>Guardians</h1>
   <div id="credit">Made by Jack T</div>
-  <div id="ver">Version 19, tuned test 2</div>
+  <div id="ver">Version 19, tuned test 3</div>
   <p>Shadow monsters are coming for the Crystal Spire. Build magic towers to stop them!</p>
   <button class="big" id="tCamp"><i class="ic i-flag"></i>Campaign</button>
   <button class="big alt" id="tCont" style="display:none"><i class="ic i-resume"></i>Continue</button>
